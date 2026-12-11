@@ -1,0 +1,4 @@
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET="yours"
+MONGODB_URI=mongodb:"yours"
+NEXT_PUBLIC_SERVER_URL=http://localhost:8000
