@@ -58,8 +58,7 @@ const AllGroups = () => {
               Discover study groups
             </h2>
             <p className="mt-3 max-w-xl text-slate-600">
-              Sob create kora group ek jaygay — join koro ar learning shuru
-              koro.
+              Every group in one place — join one and start learning together.
             </p>
           </div>
           <Link
@@ -100,7 +99,7 @@ const AllGroups = () => {
               <Users className="h-6 w-6" />
             </span>
             <p className="mt-3 text-sm text-slate-600">
-              Ekhono kono group nei. Prothom group tumi create koro!
+              No groups yet. Create the first one!
             </p>
             <Link
               href="/add-group"

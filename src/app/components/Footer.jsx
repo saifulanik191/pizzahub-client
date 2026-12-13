@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Pizza, MapPin, Phone, Mail } from "lucide-react";
 import {
   FaFacebookF,
@@ -12,8 +15,9 @@ import {
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Browse Menu", href: "/menu" },
-  { name: "All Groups", href: "/groups" },
-  { name: "My Groups", href: "/my-groups" },
+  // CHANGED: "All Groups" (/groups) ar "My Groups" (/my-groups) link duti
+  // remove kora hoise — karon ekhon /groups route-i nei (menu hoye geche),
+  // ar /my-groups page ta age thekei chilo na (404 dito).
   { name: "Dashboard", href: "/dashboard" },
   { name: "Sign In", href: "/login" },
 ];
@@ -47,8 +51,17 @@ const socials = [
 ];
 
 export default function Footer() {
+  // ============ DASHBOARD ALIGNMENT ============
+  // Sidebar ta fixed (w-72 = 18rem) ar full height e chole — tai dashboard
+  // route e footer ke lg:ml-72 diye content column er sathe align korte hobe,
+  // na hole footer er left side sidebar er niche chole jay.
+  const pathname = usePathname();
+  const onDashboard = pathname?.startsWith("/dashboard") ?? false;
+
   return (
-    <footer className="relative isolate overflow-hidden border-t border-[#E9DDCA] bg-[#F5EDDF] text-[#242424]">
+    <footer
+      className={`relative isolate overflow-hidden border-t border-[#E9DDCA] bg-[#F5EDDF] text-[#242424]${onDashboard ? " lg:ml-72" : ""}`}
+    >
       {/* Subtle food accents, matching the hero banner */}
       <div
         aria-hidden="true"

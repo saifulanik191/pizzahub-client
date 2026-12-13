@@ -26,6 +26,7 @@ import AllGroups from "./components/AllGroups";
 import Banner from "./components/home/Banner";
 import MenuCard from "./components/home/MenuCard";
 import CategoryCards from "./components/home/CategoryCard";
+import FavoritePizzas from "./components/home/FavoritePizzas";
 
 /* ----------------------------- DATA ----------------------------- */
 
@@ -47,37 +48,37 @@ const features = [
   {
     icon: Users,
     title: "Join Any Group",
-    desc: "Tometo interest, subject ba university onujayi study group khuje join koro — kono cost chara.",
+    desc: "Find and join study groups by interest, subject or university — completely free.",
     color: "from-indigo-500 to-blue-600",
   },
   {
     icon: MessageSquare,
     title: "Real-time Discussion",
-    desc: "Group members der shathe live chat, doubt clearing ar note sharing koro ek jaygay.",
+    desc: "Chat live with group members, clear doubts and share notes in one place.",
     color: "from-violet-500 to-purple-600",
   },
   {
     icon: CalendarCheck,
     title: "Scheduled Sessions",
-    desc: "Group study sessions, quiz ar exam preparation er schedule set koro easily.",
+    desc: "Schedule group study sessions, quizzes and exam prep in a few clicks.",
     color: "from-emerald-500 to-teal-600",
   },
   {
     icon: BookOpen,
     title: "Shared Resources",
-    desc: "Notes, PDF, previous year question — shob resource group e share koro.",
+    desc: "Share notes, PDFs and past-year questions with the whole group.",
     color: "from-orange-500 to-amber-600",
   },
   {
     icon: ShieldCheck,
     title: "Safe & Moderated",
-    desc: "Verified moderators ra group ke spam-free ar friendly rakhe.",
+    desc: "Verified moderators keep every group spam-free and friendly.",
     color: "from-rose-500 to-pink-600",
   },
   {
     icon: TrendingUp,
     title: "Track Progress",
-    desc: "Nijer study streak, completed sessions ar performance dekho dashboard e.",
+    desc: "Track your study streak, completed sessions and progress on the dashboard.",
     color: "from-cyan-500 to-sky-600",
   },
 ];
@@ -86,17 +87,17 @@ const steps = [
   {
     step: "01",
     title: "Create Your Account",
-    desc: "Email diye free account khulo — matro 30 seconds.",
+    desc: "Create a free account with your email — it takes 30 seconds.",
   },
   {
     step: "02",
     title: "Find Your Group",
-    desc: "Subject ba university diye search koro, perfect group khuje nao.",
+    desc: "Search by subject or university and find your perfect group.",
   },
   {
     step: "03",
     title: "Start Learning",
-    desc: "One click e join koro ar shathe shathe study shuru koro.",
+    desc: "Join with one click and start learning right away.",
   },
 ];
 
@@ -154,21 +155,21 @@ const testimonials = [
   {
     name: "Nusrat Jahan",
     role: "CSE Student, BUET",
-    text: "StudyCircle er group e join kore amar DSA er doubt gulo khub easily clear hoyeche. Members ra khub helpful!",
+    text: "Joining a StudyCircle group made clearing my DSA doubts easy — the members are incredibly helpful!",
     initials: "NJ",
     gradient: "from-indigo-500 to-blue-600",
   },
   {
     name: "Rakib Hasan",
     role: "HSC Candidate 2025",
-    text: "Physics er weekly quiz na thakle amar prep eta eto strong hobe na. Best platform for group study!",
+    text: "The weekly Physics quizzes made my prep so much stronger. The best platform for group study!",
     initials: "RH",
     gradient: "from-emerald-500 to-teal-600",
   },
   {
     name: "Tania Akter",
     role: "IELTS Aspirant",
-    text: "Speaking practice partner khuje pawya khub kothin chilo. Ekhane group e join kore shob solve hoye gese.",
+    text: "Finding a speaking practice partner was hard — joining a group here solved everything.",
     initials: "TA",
     gradient: "from-rose-500 to-pink-600",
   },
@@ -184,6 +185,7 @@ const HomePage = () => {
       <main>
         <Banner />
         <CategoryCards />
+        <FavoritePizzas />
         <MenuCard />
       </main>
     </div>

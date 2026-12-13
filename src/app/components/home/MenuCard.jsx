@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React from "react";
+import Link from "next/link"; // CHANGED: /menu Link er jonno
 import { ArrowRight } from "lucide-react";
 
 export default function MenuCard() {
@@ -25,13 +26,14 @@ export default function MenuCard() {
             <span className="text-[#FFA500]">Quality</span> Pizza
           </h2>
 
-          <a
+          {/* CHANGED: `<a>` → `<Link>` (lint rule — /menu ekhon real page) */}
+          <Link
             href="/menu"
             className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f12f2b] px-8 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#d9201c]"
           >
             See All Menu
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
 
         {/* ============ PIZZA + THOUGHT BUBBLE ============ */}

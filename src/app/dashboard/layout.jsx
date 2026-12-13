@@ -6,10 +6,16 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   Menu,
   Users,
-  BookOpen,
-  PlusCircle,
-  Settings,
   ClipboardList,
+  PlusCircle,
+  Store,
+  ShoppingBag,
+  Crown,
+  ShieldCheck,
+  Salad,
+  Banknote,
+  Utensils,
+  Pizza,
 } from "lucide-react";
 
 import SidebarContent from "./SidebarContent";
@@ -25,7 +31,7 @@ const DashboardLayout = ({ children }) => {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
-  const userRole = user?.role;
+  const userRole = user?.role || "customer";
 
   // ============ REDIRECT IF NOT LOGGED IN ============
   useEffect(() => {
@@ -36,68 +42,67 @@ const DashboardLayout = ({ children }) => {
 
   // ============ ROLE BASED NAVIGATION ============
   const navItems = {
-    student: [
+    customer: [
       {
-        name: "My Groups",
-        href: "/dashboard/my-groups",
-        icon: Users,
+        name: "My Orders",
+        href: "/dashboard/customer",
+        icon: ClipboardList,
       },
       {
-        name: "Explore Groups",
-        href: "/groups",
-        icon: BookOpen,
+        name: "Browse Menu",
+        href: "/menu",
+        icon: Utensils,
       },
     ],
 
-    teacher: [
+    vendor: [
       {
-        name: "My Groups",
-        href: "/dashboard/my-groups",
-        icon: Users,
+        name: "Overview",
+        href: "/dashboard/vendor",
+        icon: Store,
       },
       {
-        name: "Explore Groups",
-        href: "/groups",
-        icon: BookOpen,
-      },
-      {
-        name: "Add Group",
-        href: "/dashboard/add-group",
+        name: "Add Menu Item",
+        href: "/dashboard/vendor/add-menu-item",
         icon: PlusCircle,
       },
       {
-        name: "Manage Groups",
-        href: "/dashboard/manage-groups",
-        icon: Settings,
+        name: "My Menu Items",
+        href: "/dashboard/vendor/menu-items",
+        icon: Salad,
+      },
+      {
+        name: "Customer Orders",
+        href: "/dashboard/vendor/orders",
+        icon: ShoppingBag,
+      },
+      {
+        name: "Subscription",
+        href: "/dashboard/vendor/subscription",
+        icon: Crown,
       },
     ],
 
     admin: [
       {
-        name: "My Groups",
-        href: "/dashboard/my-groups",
+        name: "Overview",
+        href: "/dashboard/admin",
+        icon: ShieldCheck,
+      },
+      {
+        name: "Manage Users",
+        href: "/dashboard/admin/users",
         icon: Users,
       },
       {
-        name: "Explore Groups",
-        href: "/dashboard/groups",
-        icon: BookOpen,
-      },
-
-      {
-        name: "Add Group",
-        href: "/dashboard/add-group",
-        icon: PlusCircle,
+        name: "Manage Menu Items",
+        href: "/dashboard/admin/menu-items",
+        icon: Salad,
       },
       {
-        name: "Manage Groups",
-        href: "/dashboard/manage-groups",
-        icon: Settings,
-      },
-      {
-        name: "Group Requests",
-        href: "/dashboard/group-requests",
-        icon: ClipboardList,
+        name: "Transactions",
+        href: "/dashboard/admin/transactions",
+        icon: Banknote,
       },
     ],
   };
@@ -110,13 +115,13 @@ const DashboardLayout = ({ children }) => {
     ? userRole.charAt(0).toUpperCase() + userRole.slice(1)
     : "";
 
-  // ============ ROLE BADGE STYLE ============
+  // ============ ROLE BADGE STYLE (matches Navbar) ============
   const roleBadgeStyle =
-    userRole === "teacher"
-      ? "bg-purple-100 text-purple-700"
+    userRole === "vendor"
+      ? "bg-orange-100 text-orange-700"
       : userRole === "admin"
-        ? "bg-rose-100 text-rose-700"
-        : "bg-indigo-100 text-indigo-700";
+        ? "bg-red-100 text-red-700"
+        : "bg-green-100 text-green-700";
 
   // ============ LOGOUT FUNCTION ============
   const handleLogout = async () => {
@@ -140,11 +145,11 @@ const DashboardLayout = ({ children }) => {
   // ============ LOADING STATE ============
   if (isPending || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF6EE]">
         <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#B92D24] border-t-transparent" />
 
-          <p className="mt-4 text-sm font-medium text-slate-500">
+          <p className="mt-4 text-sm font-medium text-[#77716C]">
             Loading dashboard...
           </p>
         </div>
@@ -153,29 +158,32 @@ const DashboardLayout = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#FAF6EE]">
       {/* MOBILE TOPBAR */}
-      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E9DDCA] bg-[#F5EDDF] px-4 lg:hidden">
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-slate-900">
-            Study<span className="text-indigo-600">Circle</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24]">
+            <Pizza className="h-5 w-5" strokeWidth={2.2} />
+          </span>
+
+          <span className="text-lg font-extrabold tracking-tight text-[#242424]">
+            Pizza<span className="text-[#B92D24]">Hub</span>
           </span>
         </div>
 
         <button
           onClick={() => setMobileOpen(true)}
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+          className="rounded-lg p-2 text-[#242424] transition hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+          aria-label="Open dashboard menu"
         >
           <Menu className="h-6 w-6" />
         </button>
       </div>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-72 border-r border-slate-200 bg-white lg:block">
+      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-72 border-r border-[#E9DDCA] bg-[#F5EDDF] lg:block">
         <SidebarContent
-          pathname={
-            typeof window !== "undefined" ? window.location.pathname : ""
-          }
+          pathname={pathname}
           currentNavItems={currentNavItems}
           user={user}
           formattedRole={formattedRole}
@@ -194,11 +202,9 @@ const DashboardLayout = ({ children }) => {
             className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           />
 
-          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 bg-white shadow-xl lg:hidden">
+          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 bg-[#F5EDDF] shadow-xl lg:hidden">
             <SidebarContent
-              pathname={
-                typeof window !== "undefined" ? window.location.pathname : ""
-              }
+              pathname={pathname}
               currentNavItems={currentNavItems}
               user={user}
               formattedRole={formattedRole}
