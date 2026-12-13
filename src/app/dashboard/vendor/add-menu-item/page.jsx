@@ -170,6 +170,7 @@ const AddMenuItemPage = () => {
           location: location.trim(),
           imageUrl: uploadedImageUrl, // imgbb upload er URL (blank hole blank)
           vendorEmail: user?.email || "",
+          vendorName: user?.name || "",
         }),
       });
 

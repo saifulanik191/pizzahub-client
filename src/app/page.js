@@ -27,6 +27,8 @@ import Banner from "./components/home/Banner";
 import MenuCard from "./components/home/MenuCard";
 import CategoryCards from "./components/home/CategoryCard";
 import FavoritePizzas from "./components/home/FavoritePizzas";
+import WhyChoose from "./components/home/WhyChoose";
+import Testimonials from "./components/home/Testimonials";
 
 /* ----------------------------- DATA ----------------------------- */
 
@@ -186,6 +188,8 @@ const HomePage = () => {
         <Banner />
         <CategoryCards />
         <FavoritePizzas />
+        <WhyChoose />
+        <Testimonials />
         <MenuCard />
       </main>
     </div>

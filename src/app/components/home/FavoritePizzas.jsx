@@ -9,12 +9,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin, Pizza, RefreshCw } from "lucide-react";
+import { ArrowRight, MapPin, Pizza, RefreshCw, Tag } from "lucide-react";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
 
 const FEATURED_COUNT = 6;
+
+// Items saved before the vendorName field existed fall back to this
+const FALLBACK_VENDOR = "PizzaHub Kitchen";
 
 export default function FavoritePizzas() {
   const [items, setItems] = useState([]);
@@ -159,7 +162,10 @@ export default function FavoritePizzas() {
         {/* ============ PIZZA CARDS — 3 PER ROW ============ */}
         {status === "ready" && featured.length > 0 && (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((item) => (
+            {featured.map((item) => {
+              const vendorName = item.vendorName || FALLBACK_VENDOR;
+
+              return (
               <Link
                 key={item._id}
                 href={`/menu/${item._id}`}
@@ -196,21 +202,55 @@ export default function FavoritePizzas() {
                   </span>
                 </div>
 
-                {/* LOCATION */}
-                {item.location && (
-                  <p className="-mt-3 flex items-center gap-1.5 px-5 text-xs font-semibold text-[#A39A8F]">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {item.location}
-                  </p>
-                )}
+                {/* CATEGORY + LOCATION */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 text-xs font-semibold text-[#A39A8F]">
+                  {item.category && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Tag className="h-3.5 w-3.5" />
+                      {item.category}
+                    </span>
+                  )}
 
-                {/* VIEW DETAILS */}
-                <div className="mt-auto flex items-center justify-between border-t border-[#EDE3D9] px-5 py-4 text-sm font-bold text-[#f12f2b]">
-                  View details
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                  {item.location && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {item.location}
+                    </span>
+                  )}
+                </div>
+
+                {/* VENDOR INFO */}
+                <div className="mt-4 flex items-center gap-3 px-5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FFF1E2] text-xs font-extrabold text-[#f12f2b] ring-1 ring-[#E9DDCA]">
+                    {vendorName
+                      .split(" ")
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[#141414]">
+                      {vendorName}
+                    </p>
+
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#A39A8F]">
+                      Vendor
+                    </p>
+                  </div>
+                </div>
+
+                {/* VIEW DETAILS BUTTON */}
+                <div className="mt-auto px-5 pb-5 pt-4">
+                  <span className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#f12f2b] px-4 py-2.5 text-sm font-bold text-white transition duration-300 group-hover:bg-[#d9201c]">
+                    View Details
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                  </span>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
