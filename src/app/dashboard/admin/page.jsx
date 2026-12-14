@@ -3,8 +3,9 @@
 // ============================================================
 // CHANGED: Admin er sob stat age STATIC (0) chilo — ekhon DYNAMIC.
 // GET /admin/stats (admin token lagbe) theke users/vendor/customer/
-// menu-item counts ashe. "Total Transactions" ekhono 0 thakbe karon
-// subscription payment system ekhono nei.
+// menu-item ar transaction counts ashe, sathe chart er jonno
+// itemsByStatus breakdown. Charts: recharts (see ../Charts).
+// NOTE: user block/unblock OPTIONAL assignment update onujayi skip.
 // ============================================================
 
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 
 import StatCard from "../StatCard";
+import { StatusDonut, CountBars } from "../Charts";
 import { authClient } from "@/app/lib/auth-client";
 
 const SERVER_URL =
@@ -156,6 +158,28 @@ const AdminDashboard = () => {
         </p>
       )}
 
+      {/* ============ CHARTS — doc: charts and graphs for quick viz ============ */}
+      {!loading && !error && (
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          <CountBars
+            title="Users by role"
+            data={[
+              { name: "Vendors", value: stats?.totalVendors ?? 0, color: "#F59E0B" },
+              { name: "Customers", value: stats?.totalCustomers ?? 0, color: "#0EA5E9" },
+              { name: "Admins", value: stats?.totalAdmins ?? 0, color: "#7C3AED" },
+            ]}
+          />
+
+          <StatusDonut
+            title="Menu items by status"
+            data={(stats?.itemsByStatus || []).map((row) => ({
+              name: row.status,
+              value: row.count,
+            }))}
+          />
+        </div>
+      )}
+
       {/* QUICK ACCESS */}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <Link
@@ -169,7 +193,7 @@ const AdminDashboard = () => {
           <h3 className="mt-5 font-bold text-[#242424]">Manage Users</h3>
 
           <p className="mt-2 text-sm leading-6 text-[#77716C]">
-            Search users, filter by role, and block or unblock accounts.
+            Search users by name or email and filter the list by role.
           </p>
 
           <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#B92D24]">

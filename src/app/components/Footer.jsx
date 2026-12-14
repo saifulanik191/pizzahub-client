@@ -43,11 +43,12 @@ const contactInfo = [
 ];
 
 const socials = [
-  { name: "Facebook", href: "#", icon: FaFacebookF },
-  { name: "X", href: "#", icon: FaXTwitter },
-  { name: "Instagram", href: "#", icon: FaInstagram },
-  { name: "LinkedIn", href: "#", icon: FaLinkedinIn },
-  { name: "YouTube", href: "#", icon: FaYoutube },
+  { name: "Facebook", href: "https://www.facebook.com/pizzahub", icon: FaFacebookF },
+  // Doc: "Use the new X logo instead of the old Twitter bird" — FaXTwitter ✓
+  { name: "X", href: "https://x.com/pizzahub", icon: FaXTwitter },
+  { name: "Instagram", href: "https://www.instagram.com/pizzahub", icon: FaInstagram },
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/pizzahub", icon: FaLinkedinIn },
+  { name: "YouTube", href: "https://www.youtube.com/@pizzahub", icon: FaYoutube },
 ];
 
 export default function Footer() {
@@ -102,6 +103,8 @@ export default function Footer() {
                   <a
                     key={social.name}
                     href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={social.name}
                     className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[15px] text-[#242424] shadow-sm ring-1 ring-[#E9DDCA] transition hover:bg-[#B92D24] hover:text-white hover:ring-[#B92D24]"
                   >

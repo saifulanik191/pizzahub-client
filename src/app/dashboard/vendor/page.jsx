@@ -4,7 +4,8 @@
 // CHANGED: Ei overview er stat gulo age STATIC chilo (shob 0).
 // Ekhon DYNAMIC — nijer menu item ar customer order API theke count ashe:
 //   Total Menu Items / Active Menu Items / Pending Orders / Accepted Orders
-// "Current Plan" ta subscription system na, tai ekhono static "Free".
+// "Current Plan" o DYNAMIC — /payments/subscription-status theke ashe
+// (Premium/Free + active item limit).
 // ============================================================
 
 import { useEffect, useMemo, useState } from "react";
@@ -22,7 +23,9 @@ import {
 } from "lucide-react";
 
 import StatCard from "../StatCard";
+import { StatusDonut, CountBars } from "../Charts";
 import { authClient } from "@/app/lib/auth-client";
+import { getSubscriptionStatus } from "@/app/lib/payment";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -34,9 +37,10 @@ const VendorDashboard = () => {
   // ============ DYNAMIC DATA STATE ============
   const [items, setItems] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [plan, setPlan] = useState(null); // { premium, planLabel, activeItemLimit }
   const [loading, setLoading] = useState(true);
 
-  // ============ MENU ITEMS + ORDERS DONO FETCH ============
+  // ============ MENU ITEMS + ORDERS + PLAN DONO FETCH ============
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -48,8 +52,8 @@ const VendorDashboard = () => {
 
         const headers = { Authorization: `Bearer ${tokenData.token}` };
 
-        // Duita request ekshathe — items ar orders
-        const [itemsRes, ordersRes] = await Promise.all([
+        // Tinta request ekshathe — items, orders ar subscription status
+        const [itemsRes, ordersRes, planData] = await Promise.all([
           fetch(`${SERVER_URL}/menu-items/vendor/${user.email}`, {
             headers,
             cache: "no-store",
@@ -58,6 +62,7 @@ const VendorDashboard = () => {
             headers,
             cache: "no-store",
           }),
+          getSubscriptionStatus(tokenData.token).catch(() => null),
         ]);
 
         const itemsData = await itemsRes.json();
@@ -65,6 +70,7 @@ const VendorDashboard = () => {
 
         setItems(itemsRes.ok && Array.isArray(itemsData) ? itemsData : []);
         setOrders(ordersRes.ok && Array.isArray(ordersData) ? ordersData : []);
+        setPlan(planData);
       } catch (err) {
         // Server off hole overview tobeo thik thakbe (shob 0 dekhabe)
         console.error("Vendor Overview Fetch Error:", err);
@@ -85,7 +91,7 @@ const VendorDashboard = () => {
   const stats = useMemo(
     () => ({
       totalItems: items.length,
-      // Approval system ekhono nei, tai shob item-i approved dhorbo
+      // approved (ba legacy item jekhane status nei) = active
       activeItems: items.filter((i) => (i.status || "approved") === "approved")
         .length,
       pendingOrders: orders.filter((o) => o.status === "pending").length,
@@ -141,11 +147,64 @@ const VendorDashboard = () => {
         <StatCard
           icon={Crown}
           label="Current Plan"
-          value="Free"
-          hint="Max 3 active menu items"
+          value={loading ? "—" : plan?.premium ? "Premium" : "Free"}
+          hint={
+            plan?.premium
+              ? "Unlimited active menu items"
+              : "Max 3 active menu items"
+          }
           tone="dark"
         />
       </div>
+
+      {/* CHARTS — doc: "Statistics cards, plus charts and graphs" */}
+      {!loading && (
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          <StatusDonut
+            title="Orders by status"
+            data={[
+              { name: "pending", value: stats.pendingOrders },
+              { name: "accepted", value: stats.acceptedOrders },
+              {
+                name: "rejected",
+                value: orders.filter((o) => o.status === "rejected").length,
+              },
+              {
+                name: "cancelled",
+                value: orders.filter((o) => o.status === "cancelled").length,
+              },
+            ]}
+          />
+
+          <CountBars
+            title="Menu items by status"
+            data={[
+              {
+                name: "Approved",
+                color: "#157F3D",
+                value: items.filter(
+                  (i) => (i.status || "approved") === "approved",
+                ).length,
+              },
+              {
+                name: "Pending",
+                color: "#F59E0B",
+                value: items.filter((i) => i.status === "pending").length,
+              },
+              {
+                name: "Rejected",
+                color: "#B92D24",
+                value: items.filter((i) => i.status === "rejected").length,
+              },
+              {
+                name: "Inactive",
+                color: "#94A3B8",
+                value: items.filter((i) => i.status === "inactive").length,
+              },
+            ]}
+          />
+        </div>
+      )}
 
       {/* ============ LOADING NOTE ============ */}
       {loading && (
@@ -198,33 +257,65 @@ const VendorDashboard = () => {
         </Link>
       </div>
 
-      {/* SUBSCRIPTION BANNER */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFC107] bg-[#FFF9E8] p-6">
-        <div className="flex items-center gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#FFC107] text-[#B92D24]">
-            <Crown className="h-6 w-6" />
-          </span>
+      {/* SUBSCRIPTION BANNER (Free plan er jonno — Premium hole hidden) */}
+      {!loading && !plan?.premium && (
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFC107] bg-[#FFF9E8] p-6">
+          <div className="flex items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#FFC107] text-[#B92D24]">
+              <Crown className="h-6 w-6" />
+            </span>
 
-          <div>
-            <h3 className="font-bold text-[#242424]">
-              Upgrade to Premium
-            </h3>
+            <div>
+              <h3 className="font-bold text-[#242424]">
+                Upgrade to Premium
+              </h3>
 
-            <p className="mt-1 text-sm text-[#77716C]">
-              Publish unlimited menu items, get a Premium badge, and featured
-              placement on the homepage.
-            </p>
+              <p className="mt-1 text-sm text-[#77716C]">
+                Publish unlimited menu items, get a Premium badge, and featured
+                placement on the homepage.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <Link
-          href="/dashboard/vendor/subscription"
-          className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
-        >
-          View Plans
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
+          <Link
+            href="/dashboard/vendor/subscription"
+            className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+          >
+            View Plans
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
+      {/* PREMIUM CONFIRMATION (Premium already active hole) */}
+      {!loading && plan?.premium && (
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFE3CD] bg-[#E9F7EF] p-6">
+          <div className="flex items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#157F3D] text-white">
+              <Crown className="h-6 w-6" />
+            </span>
+
+            <div>
+              <h3 className="font-bold text-[#242424]">
+                You&apos;re on Premium
+              </h3>
+
+              <p className="mt-1 text-sm text-[#77716C]">
+                Unlimited active menu items, the Premium badge and featured
+                placement are unlocked.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/dashboard/vendor/subscription"
+            className="inline-flex items-center gap-2 rounded-full border border-[#157F3D] bg-white px-5 py-2.5 text-sm font-bold text-[#157F3D] transition hover:bg-[#E9F7EF]"
+          >
+            Manage plan
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

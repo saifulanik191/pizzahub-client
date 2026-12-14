@@ -17,12 +17,14 @@ import {
 
 import { authClient } from "../lib/auth-client";
 import Image from "next/image";
+import ProfileSettingsModal from "./ProfileSettingsModal";
 
 const Navbar = () => {
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileSettingsOpen, setProfileSettingsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -241,14 +243,17 @@ const Navbar = () => {
                       Dashboard
                     </Link>
 
-                    <Link
-                      href="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#242424] transition hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setProfileSettingsOpen(true);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#242424] transition hover:bg-[#FFF1E2] hover:text-[#B92D24]"
                     >
                       <Settings className="h-4 w-4" />
                       Profile Settings
-                    </Link>
+                    </button>
 
                     <div className="my-1 border-t border-[#EDE3D9]" />
 
@@ -367,14 +372,17 @@ const Navbar = () => {
                   Dashboard
                 </Link>
 
-                <Link
-                  href="/profile"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-[#242424] hover:bg-white"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setProfileSettingsOpen(true);
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-[#242424] hover:bg-white"
                 >
                   <UserRound className="h-4 w-4" />
                   Profile Settings
-                </Link>
+                </button>
 
                 <button
                   onClick={handleLogout}
@@ -388,6 +396,14 @@ const Navbar = () => {
             )}
           </div>
         </div>
+      )}
+
+      {/* ============ PROFILE SETTINGS POPUP ============ */}
+      {profileSettingsOpen && user && (
+        <ProfileSettingsModal
+          user={user}
+          onClose={() => setProfileSettingsOpen(false)}
+        />
       )}
     </header>
   );

@@ -22,5 +22,9 @@ export const config = {
     // pizzahub menu e replace hoye geche. "/menu" public (login lagbe na).
     "/protected",
     "/dashboard/:path*",
+    // Doc: Item Details (/menu/[id]) PRIVATE — logged-out hole Sign In e
+    // redirect. ("/menu" browse public — ei matcher e asbe na, karon
+    // ":id" ekta segment nibe, "/menu" er sathe match korbe na.)
+    "/menu/:id",
   ],
 };

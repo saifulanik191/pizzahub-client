@@ -13,9 +13,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import toast, { Toaster } from "react-hot-toast";
-import { ArrowRight, ArrowLeft, Loader2, Pizza } from "lucide-react";
+import { ArrowRight, ArrowLeft, Crown, Loader2, Pizza } from "lucide-react";
 
 import { authClient } from "@/app/lib/auth-client";
+import { getSubscriptionStatus } from "@/app/lib/payment";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -47,6 +48,29 @@ const AddMenuItemPage = () => {
 
   const [categories, setCategories] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+
+  // ============ SUBSCRIPTION STATUS (Free plan max 3 active item) ============
+  // Backend eo limit check kore (POST /menu-items), ekhane shudhu
+  // vendor ke age thekei janate banner dekhabe.
+  const [subscription, setSubscription] = useState(null);
+
+  useEffect(() => {
+    const fetchSubscription = async () => {
+      try {
+        const { data: tokenData, error: tokenError } = await authClient.token();
+
+        if (tokenError || !tokenData?.token) return;
+
+        const status = await getSubscriptionStatus(tokenData.token);
+        setSubscription(status);
+      } catch (err) {
+        // Plan status na peleo form kaj korbe — backend-i limit enforce kore
+        console.error("Subscription status error:", err);
+      }
+    };
+
+    fetchSubscription();
+  }, []);
 
   // ============ CATEGORY LIST FETCH (dropdown er jonno) ============
   useEffect(() => {
@@ -155,7 +179,7 @@ const AddMenuItemPage = () => {
         finalCategory = catData.name;
       }
 
-      // ============ ITEM SAVE (approval system na — direct save) ============
+      // ============ ITEM SAVE (server e status "pending" — admin approve korbe) ============
       const sessionRes = await authClient.getSession();
       const user = sessionRes?.data?.user;
 
@@ -178,7 +202,11 @@ const AddMenuItemPage = () => {
       if (!itemRes.ok)
         throw new Error(itemData.message || "Failed to save menu item");
 
-      toast.success("Menu item added successfully!", { id: toastId });
+      toast.success(
+        itemData.message ||
+          "Submitted! Your item is pending admin approval before customers can see it.",
+        { id: toastId },
+      );
 
       // ============ FORM RESET ============
       setName("");
@@ -223,9 +251,41 @@ const AddMenuItemPage = () => {
         </h1>
 
         <p className="mt-2 text-[#77716C]">
-          Here&apos;s what&apos;s happening at your shop today.
+          New items go to admin review first — they appear in Browse Menu once
+          approved.
         </p>
       </div>
+
+      {/* ============ FREE PLAN LIMIT BANNER ============ */}
+      {subscription && !subscription.premium && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFC107] bg-[#FFF9E8] p-5">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FFC107] text-[#B92D24]">
+              <Crown className="h-5 w-5" />
+            </span>
+
+            <div>
+              <p className="text-sm font-bold text-[#242424]">
+                Free plan — up to {subscription.activeItemLimit || 3} active
+                menu items
+              </p>
+
+              <p className="mt-0.5 text-xs text-[#77716C]">
+                Upgrade to Premium for unlimited items, the Premium badge and
+                featured placement.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/dashboard/vendor/subscription"
+            className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#98231D]"
+          >
+            Upgrade
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* ============ FORM CARD ============ */}
       <div className="rounded-2xl border border-[#E9DDCA] bg-white p-6 shadow-sm sm:p-10">

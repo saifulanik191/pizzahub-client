@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import StatCard from "../StatCard";
+import { StatusDonut } from "../Charts";
 import { authClient } from "@/app/lib/auth-client";
 
 const SERVER_URL =
@@ -30,6 +31,7 @@ const STATUS_STYLES = {
   pending: "bg-amber-50 text-amber-700 ring-amber-100",
   accepted: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   rejected: "bg-rose-50 text-rose-700 ring-rose-100",
+  cancelled: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
 const CustomerDashboard = () => {
@@ -39,6 +41,7 @@ const CustomerDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancellingId, setCancellingId] = useState(null); // cancel hocche
 
   // ============ NIJER ORDER FETCH ============
   useEffect(() => {
@@ -91,6 +94,45 @@ const CustomerDashboard = () => {
     }),
     [orders],
   );
+
+  // ============ CANCEL ORDER (shudhu PENDING order) ============
+  // Doc: customer cancel pending order korte pare — accepted/rejected/
+  // cancelled already hole korte parbe na (server 409 dey).
+  const handleCancel = async (order) => {
+    if (cancellingId) return;
+    setCancellingId(order._id);
+
+    const toastId = toast.loading("Cancelling order...");
+
+    try {
+      const { data: tokenData, error: tokenError } = await authClient.token();
+
+      if (tokenError || !tokenData?.token) {
+        throw new Error("Authentication required. Please login again.");
+      }
+
+      const res = await fetch(`${SERVER_URL}/orders/${order._id}/cancel`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokenData.token}` },
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to cancel order");
+
+      setOrders((prev) =>
+        prev.map((row) =>
+          row._id === order._id ? { ...row, status: "cancelled" } : row,
+        ),
+      );
+
+      toast.success("Order cancelled.", { id: toastId });
+    } catch (err) {
+      console.error("Cancel Order Error:", err);
+      toast.error(err.message || "Something went wrong", { id: toastId });
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   // ============ LOADING ============
   if (loading || isPending) {
@@ -171,6 +213,24 @@ const CustomerDashboard = () => {
               tone="dark"
             />
           </div>
+
+          {/* ============ CHART — order status distribution ============ */}
+          {!loading && (
+            <div className="mt-6">
+              <StatusDonut
+                title="Orders by status"
+                data={[
+                  { name: "pending", value: counts.pending },
+                  { name: "accepted", value: counts.accepted },
+                  { name: "rejected", value: counts.rejected },
+                  {
+                    name: "cancelled",
+                    value: orders.filter((o) => o.status === "cancelled").length,
+                  },
+                ]}
+              />
+            </div>
+          )}
 
           {/* ============ MY ORDERS SECTION ============ */}
           <div className="mt-10 rounded-2xl border border-[#E9DDCA] bg-white p-6">
@@ -270,9 +330,29 @@ const CustomerDashboard = () => {
                                 year: "numeric",
                               },
                             )}
-                          {order.vendorEmail &&
-                            ` · Vendor: ${order.vendorEmail}`}
+                          {order.vendorName || order.vendorEmail
+                            ? ` · Vendor: ${order.vendorName || order.vendorEmail}`
+                            : ""}
                         </p>
+
+                        {/* Delivery info (doc: delivery date + address) */}
+                        {(order.deliveryDate || order.deliveryAddress) && (
+                          <p className="mt-1 text-xs text-[#77716C]">
+                            {order.deliveryDate && (
+                              <span>
+                                Delivery:{" "}
+                                <span className="font-semibold text-[#242424]">
+                                  {order.deliveryDate}
+                                </span>
+                              </span>
+                            )}
+                            {order.deliveryAddress && (
+                              <span className="block truncate">
+                                {order.deliveryAddress}
+                              </span>
+                            )}
+                          </p>
+                        )}
                       </div>
 
                       {/* STATUS BADGE */}
@@ -281,6 +361,23 @@ const CustomerDashboard = () => {
                       >
                         {status}
                       </span>
+
+                      {/* CANCEL — shudhu pending order */}
+                      {status === "pending" && (
+                        <button
+                          type="button"
+                          onClick={() => handleCancel(order)}
+                          disabled={cancellingId === order._id}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DDCA] px-4 py-1.5 text-xs font-bold text-[#B92D24] transition hover:border-[#B92D24] hover:bg-[#FCE8E5] disabled:opacity-50"
+                        >
+                          {cancellingId === order._id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <XCircle className="h-3.5 w-3.5" />
+                          )}
+                          Cancel
+                        </button>
+                      )}
                     </li>
                   );
                 })}

@@ -1,8 +1,11 @@
 "use client";
 
 //
-// API: GET  /orders/vendor/:email  (nijer order list)
-//      PUT  /orders/:id            (status: accepted / rejected)
+// API: GET  /orders/vendor/:email  (nijer order list — ownership check)
+//      PUT  /orders/:id            (status: accepted / rejected — shudhu
+//                                   PENDING order, ekbar, nijer order)
+// Doc: customer er delivery date / address / message dekhabe, status
+// badge: pending / accepted / rejected / cancelled.
 // ============================================================
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -28,12 +31,21 @@ const STATUS_STYLES = {
   pending: "bg-amber-50 text-amber-700 ring-amber-100",
   accepted: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   rejected: "bg-rose-50 text-rose-700 ring-rose-100",
+  cancelled: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
 const STATUS_ICONS = {
   pending: Clock,
   accepted: CheckCircle2,
   rejected: XCircle,
+  cancelled: XCircle,
+};
+
+// STATUS er label + k amon kotha (accept/reject er sathe)
+const STATUS_NOTES = {
+  accepted: "You accepted this",
+  rejected: "You rejected this",
+  cancelled: "Customer cancelled this",
 };
 
 const VendorOrdersPage = () => {
@@ -314,6 +326,40 @@ const VendorOrdersPage = () => {
                           )}
                       </span>
                     </p>
+
+                    {/* Delivery info (doc: date + address + customer message) */}
+                    {(order.deliveryDate ||
+                      order.deliveryAddress ||
+                      order.message) && (
+                      <div className="mt-2 space-y-1 rounded-lg bg-[#FAF6EE] px-3 py-2 text-xs text-[#77716C]">
+                        {order.deliveryDate && (
+                          <p>
+                            Delivery:{" "}
+                            <span className="font-bold text-[#242424]">
+                              {order.deliveryDate}
+                            </span>
+                          </p>
+                        )}
+
+                        {order.deliveryAddress && (
+                          <p>
+                            Address:{" "}
+                            <span className="font-semibold text-[#242424]">
+                              {order.deliveryAddress}
+                            </span>
+                          </p>
+                        )}
+
+                        {order.message && (
+                          <p>
+                            Message:{" "}
+                            <span className="italic text-[#242424]">
+                              &ldquo;{order.message}&rdquo;
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* STATUS + ACTIONS */}
@@ -353,9 +399,7 @@ const VendorOrdersPage = () => {
                       </div>
                     ) : (
                       <span className="text-xs font-semibold text-[#A39A8F]">
-                        {status === "accepted"
-                          ? "You accepted this"
-                          : "You rejected this"}
+                        {STATUS_NOTES[status] || "Decided"}
                       </span>
                     )}
                   </div>

@@ -1,15 +1,16 @@
 "use client";
 
 // ============================================================
-// SUBSCRIPTION PAGE (vendor)
-// Reference layout: plan cards — The Starter (Free) / The Full
-// Oven (Premium, Most Popular). UI tokens match the rest of the
-// site (#FAF6EE bg, #B92D24 red, #E9DDCA border, rounded-2xl
-// cards). DEMO ONLY: no payment happens. The plan is saved in
-// localStorage, so it survives a refresh.
+// SUBSCRIPTION PAGE (vendor) — REAL STRIPE CHECKOUT
+// "Upgrade to Premium" click → Next.js route handler
+// (/api/checkout_sessions) Stripe Checkout Session banay →
+// user Stripe-hosted payment page e redirect hoy → success
+// (/success) e backend abar verify kore premium on kore.
+// Plan status localStorage theke NA — backend (DB) theke ashe,
+// karon better-auth session cookie-cache stale hote pare.
 // ============================================================
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -21,7 +22,11 @@ import {
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
-const PLAN_KEY = "pizzahub-plan";
+import { authClient } from "@/app/lib/auth-client";
+import { getSubscriptionStatus } from "@/app/lib/payment";
+
+const SERVER_URL =
+  process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
 
 const PLANS = {
   free: {
@@ -53,74 +58,132 @@ const PLANS = {
   },
 };
 
-// ============ PLAN STORE ============
-// localStorage is an external system, so state comes from
-// useSyncExternalStore instead of useState.
-// (React Compiler rule: setState directly inside an effect is
-// not allowed.)
-const listeners = new Set();
-
-const readPlan = () => {
-  try {
-    return window.localStorage.getItem(PLAN_KEY) === "premium"
-      ? "premium"
-      : "free";
-  } catch {
-    // localStorage blocked hole Free-i default
-    return "free";
-  }
-};
-
-const subscribeToPlan = (listener) => {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-};
-
-// SSR has no window — the server always renders "free", and the
-// real plan appears after the client mounts (no hydration mismatch).
-const getServerPlan = () => "free";
-
-const writePlan = (value) => {
-  try {
-    window.localStorage.setItem(PLAN_KEY, value);
-  } catch {
-    // ignore — the UI still updates (listeners below)
-  }
-
-  listeners.forEach((listener) => listener());
-};
-
 const SubscriptionPage = () => {
-  // ============ CURRENT PLAN (localStorage theke load) ============
-  const plan = useSyncExternalStore(subscribeToPlan, readPlan, getServerPlan);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [processing, setProcessing] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
 
-  const isPremium = plan === "premium";
+  // ============ REAL PLAN STATUS (backend theke) ============
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // ============ DEMO CHECKOUT (no real payment) ============
-  const confirmUpgrade = async () => {
-    setProcessing(true);
+  const [startingCheckout, setStartingCheckout] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
-    // Fake processing delay — gives the demo checkout a real feel
-    await new Promise((resolve) => setTimeout(resolve, 800));
+  const isPremium = status?.premium === true;
 
-    writePlan("premium");
+  // ============ SUBSCRIPTION STATUS FETCH ============
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        const { data: tokenData, error: tokenError } = await authClient.token();
 
-    setProcessing(false);
-    setCheckoutOpen(false);
-    toast.success("You're on Premium now! (Demo — no payment taken)");
+        if (tokenError || !tokenData?.token) {
+          throw new Error("Authentication required. Please login again.");
+        }
+
+        const data = await getSubscriptionStatus(tokenData.token);
+
+        setStatus(data);
+        setError("");
+      } catch (err) {
+        console.error("Subscription status error:", err);
+        setError(err.message || "Failed to load your plan.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isPending) return;
+    if (!user) return;
+
+    fetchStatus();
+  }, [user, isPending]);
+
+  // ============ STRIPE CHECKOUT (real payment) ============
+  // Form er default submit o /api/checkout_sessions e jay (JS off holeo
+  // kaj korbe), but JS thakle loading state + JSON redirect use korbo.
+  const handleUpgrade = async (event) => {
+    event.preventDefault();
+
+    if (startingCheckout) return;
+    setStartingCheckout(true);
+
+    const toastId = toast.loading("Redirecting to Stripe...");
+
+    try {
+      const response = await fetch("/api/checkout_sessions", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || "Could not start the checkout.");
+      }
+
+      // Stripe-hosted checkout page
+      window.location.href = data.url;
+    } catch (err) {
+      console.error("Checkout error:", err);
+      toast.error(err.message || "Something went wrong", { id: toastId });
+      setStartingCheckout(false);
+    }
   };
 
-  const handleDowngrade = () => {
-    writePlan("free");
-    toast.success("Switched back to the Free plan.");
+  // ============ SUBSCRIPTION CANCEL (vendor nijer subscription) ============
+  const handleCancelSubscription = async () => {
+    if (cancelling) return;
+    setCancelling(true);
+
+    const toastId = toast.loading("Cancelling subscription...");
+
+    try {
+      const { data: tokenData, error: tokenError } = await authClient.token();
+
+      if (tokenError || !tokenData?.token) {
+        throw new Error("Authentication required. Please login again.");
+      }
+
+      const response = await fetch(`${SERVER_URL}/payments/cancel-subscription`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokenData.token}` },
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to cancel subscription.");
+      }
+
+      setStatus((previous) => ({
+        ...previous,
+        premium: false,
+        plan: "free",
+        planLabel: "Free",
+        subscriptionStatus: "",
+        currentPeriodEnd: null,
+      }));
+
+      toast.success(data.message || "Subscription cancelled.", {
+        id: toastId,
+      });
+    } catch (err) {
+      console.error("Cancel subscription error:", err);
+      toast.error(err.message || "Something went wrong", { id: toastId });
+    } finally {
+      setCancelling(false);
+    }
   };
+
+  const renewLabel = status?.currentPeriodEnd
+    ? new Date(status.currentPeriodEnd).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : "";
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -163,10 +226,17 @@ const SubscriptionPage = () => {
         </h2>
 
         <p className="mt-3 text-[#77716C]">
-          Choose a plan that fits your shop. Demo checkout — no payment is
-          collected.
+          Choose a plan that fits your shop. Payments are handled securely by
+          Stripe Checkout.
         </p>
       </div>
+
+      {/* ============ STATUS ERROR ============ */}
+      {error && (
+        <div className="mb-6 rounded-xl border border-[#F3C9C6] bg-[#FCE8E5] px-4 py-3 text-sm font-medium text-[#B92D24]">
+          {error}
+        </div>
+      )}
 
       {/* ============ CURRENT PLAN SUMMARY ============ */}
       <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
@@ -176,9 +246,25 @@ const SubscriptionPage = () => {
           />
           Current plan:{" "}
           <span className={isPremium ? "text-[#B92D24]" : "text-[#77716C]"}>
-            {isPremium ? "Premium" : "Free"}
+            {loading ? "Loading..." : isPremium ? "Premium" : "Free"}
           </span>
         </span>
+
+        {isPremium && status?.subscriptionStatus && (
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DDCA] bg-white px-4 py-2 text-sm text-[#77716C]">
+            Stripe status:{" "}
+            <span className="font-bold text-[#242424]">
+              {status.subscriptionStatus}
+            </span>
+          </span>
+        )}
+
+        {isPremium && renewLabel && (
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DDCA] bg-white px-4 py-2 text-sm text-[#77716C]">
+            Renews on{" "}
+            <span className="font-bold text-[#242424]">{renewLabel}</span>
+          </span>
+        )}
       </div>
 
       {/* ============ PLAN CARDS ============ */}
@@ -216,22 +302,23 @@ const SubscriptionPage = () => {
             ))}
           </ul>
 
-          {/* CTA — shown while Free is the current plan */}
+          {/* CTA — Free current hole disabled, premium hole cancel option */}
           {!isPremium ? (
             <button
               type="button"
               disabled
               className="mt-7 w-full rounded-lg border border-[#E9DDCA] bg-white px-5 py-3.5 text-sm font-bold text-[#A39A8F]"
             >
-              Current plan
+              {loading ? "Loading..." : "Current plan"}
             </button>
           ) : (
             <button
               type="button"
-              onClick={handleDowngrade}
-              className="mt-7 w-full rounded-lg border border-[#E9DDCA] bg-white px-5 py-3.5 text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24]"
+              onClick={handleCancelSubscription}
+              disabled={cancelling}
+              className="mt-7 w-full rounded-lg border border-[#E9DDCA] bg-white px-5 py-3.5 text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24] disabled:opacity-60"
             >
-              Downgrade to Free
+              {cancelling ? "Cancelling..." : "Cancel subscription & downgrade"}
             </button>
           )}
         </div>
@@ -275,20 +362,37 @@ const SubscriptionPage = () => {
             ))}
           </ul>
 
-          {/* CTA — shown while Premium is NOT the current plan */}
+          {/* CTA — Free current hole Stripe checkout form, premium hole disabled */}
           {!isPremium ? (
             <>
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(true)}
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FAF6EE] px-5 py-3.5 text-sm font-bold text-[#B92D24] transition hover:bg-white"
+              {/* CHECKOUT BUTTON FORM (Stripe quickstart pattern) */}
+              <form
+                action="/api/checkout_sessions"
+                method="POST"
+                onSubmit={handleUpgrade}
               >
-                Upgrade to Premium
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <button
+                  type="submit"
+                  disabled={startingCheckout}
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FAF6EE] px-5 py-3.5 text-sm font-bold text-[#B92D24] transition hover:bg-white disabled:opacity-60"
+                >
+                  {startingCheckout ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Redirecting to Stripe...
+                    </>
+                  ) : (
+                    <>
+                      Upgrade to Premium
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </form>
 
               <p className="mt-4 text-center text-xs text-[#FFD9D6]">
-                Demo only. No actual payment is processed.
+                Secure payment by Stripe. Premium activates only after the
+                server verifies your payment.
               </p>
             </>
           ) : (
@@ -298,7 +402,7 @@ const SubscriptionPage = () => {
                 disabled
                 className="mt-7 w-full rounded-lg border border-[#FFD9D6]/40 bg-[#A2271F] px-5 py-3.5 text-sm font-bold text-[#FFD9D6]"
               >
-                Current plan
+                {loading ? "Loading..." : "Current plan"}
               </button>
 
               <p className="mt-4 text-center text-xs text-[#FFD9D6]">
@@ -312,86 +416,13 @@ const SubscriptionPage = () => {
       {/* ============ FAQ / NOTE ============ */}
       <div className="mt-8 rounded-2xl border border-[#E9DDCA] bg-white p-6 text-sm text-[#77716C] shadow-sm">
         <p>
-          <span className="font-bold text-[#242424]">Demo checkout:</span> this
-          plan change is stored on this device only — no card details are asked
-          for and no money is charged. Premium unlocks unlimited active menu
-          items, a premium badge, and featured placement.
+          <span className="font-bold text-[#242424]">How it works:</span> you
+          are sent to Stripe&apos;s hosted checkout page. After payment, our
+          server retrieves the session from Stripe, saves the transaction and
+          only then unlocks Premium — the redirect alone never activates it.
+          Free plan keeps up to 3 active menu items.
         </p>
       </div>
-
-      {/* ============ DEMO CHECKOUT MODAL ============ */}
-      {checkoutOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => !processing && setCheckoutOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Demo checkout"
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#E9DDCA] bg-white p-6 shadow-2xl"
-          >
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#FCE8E5] text-[#B92D24]">
-              <Crown className="h-6 w-6" />
-            </span>
-
-            <h3 className="mt-4 font-serif text-2xl font-bold text-[#242424]">
-              Upgrade to Premium
-            </h3>
-
-            <p className="mt-2 text-sm leading-6 text-[#77716C]">
-              You&apos;re switching to{" "}
-              <span className="font-bold text-[#242424]">
-                The Full Oven — $19 / month
-              </span>
-              . This is a demo checkout: no payment is collected.
-            </p>
-
-            <div className="mt-5 rounded-xl bg-[#FAF6EE] p-4">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-[#77716C]">Plan</span>
-                <span className="font-bold text-[#242424]">Premium</span>
-              </div>
-
-              <div className="mt-2 flex items-center justify-between text-sm">
-                <span className="text-[#77716C]">Due today</span>
-                <span className="font-bold text-[#157F3D]">$0.00 (demo)</span>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-              <button
-                type="button"
-                onClick={confirmUpgrade}
-                disabled={processing}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#B92D24] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#98231D] disabled:opacity-60"
-              >
-                {processing ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    Confirm demo upgrade
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(false)}
-                disabled={processing}
-                className="rounded-lg border border-[#E9DDCA] bg-white px-5 py-3 text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24] disabled:opacity-60"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

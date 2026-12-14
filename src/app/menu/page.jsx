@@ -10,6 +10,7 @@
 // ============================================================
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 import MenuGrid from "../components/menu/MenuGrid";
@@ -29,6 +30,10 @@ async function getMenuItems() {
     const data = await res.json();
     return { items: Array.isArray(data) ? data : [], error: "" };
   } catch (err) {
+    // Next er dynamic-render signal ke catch kora jabe na (na hole
+    // build e page ta static hote chay) — seta abar throw.
+    if (String(err?.message || "").includes("Dynamic server usage")) throw err;
+
     // API server off thakle ei catch e ashbe — puro page crash hobe na
     console.error("Menu Fetch Error:", err);
     return { items: [], error: err.message || "Could not reach the server" };
@@ -89,10 +94,25 @@ export default async function MenuListingPage() {
         </div>
       )}
 
-      {/* ============ TABS + CARDS (error na thakle) ============ */}
+      {/* ============ TABS + CARDS (error na thakle) ============
+          MenuGrid useSearchParams use kore (?category= preselect) —
+          tai Suspense boundary lagbe (App Router rule). */}
       {!error && (
         <div className="mt-10">
-          <MenuGrid items={items} />
+          <Suspense
+            fallback={
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-80 animate-pulse rounded-xl border border-slate-200 bg-slate-50"
+                  />
+                ))}
+              </div>
+            }
+          >
+            <MenuGrid items={items} />
+          </Suspense>
         </div>
       )}
 
