@@ -15,6 +15,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Pizza, MapPin, Search, Store, ArrowUpDown, Eye } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
 
 import { authClient } from "@/app/lib/auth-client";
 
@@ -31,6 +32,7 @@ const MenuGrid = ({ items = [] }) => {
   // Session — logged-out hole View Details /login e nibe
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const isVendor = user?.role === "vendor";
 
   // ============ FILTER / SORT STATE ============
   // ?category= query theke initial tab (home page er category card theke
@@ -129,6 +131,7 @@ const MenuGrid = ({ items = [] }) => {
 
   return (
     <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8">
+      <Toaster position="top-center" />
       {/* ============ SEARCH + LOCATION + SORT CONTROLS ============ */}
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center">
         {/* SEARCH BY NAME */}
@@ -295,14 +298,27 @@ const MenuGrid = ({ items = [] }) => {
                 </p>
               )}
 
-              {/* VIEW DETAILS BUTTON — logged-out -> Sign In */}
-              <Link
-                href={isPending ? "#" : user ? `/menu/${item._id}` : "/login"}
-                className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white transition hover:bg-[#f12f2b]"
-              >
-                <Eye className="h-3.5 w-3.5" />
-                View Details
-              </Link>
+              {/* VIEW DETAILS BUTTON — logged-out -> Sign In; vendor -> customers only */}
+              {isVendor ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast.error("Order is available to customers only.")
+                  }
+                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white transition hover:bg-[#f12f2b]"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  View Details
+                </button>
+              ) : (
+                <Link
+                  href={isPending ? "#" : user ? `/menu/${item._id}` : "/login"}
+                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white transition hover:bg-[#f12f2b]"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  View Details
+                </Link>
+              )}
             </div>
           ))}
         </div>

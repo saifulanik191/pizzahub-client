@@ -21,6 +21,12 @@ import {
 import SidebarContent from "./SidebarContent";
 import { authClient } from "../lib/auth-client";
 
+const ROLE_HOME = {
+  customer: "/dashboard/customer",
+  vendor: "/dashboard/vendor",
+  admin: "/dashboard/admin",
+};
+
 const DashboardLayout = ({ children }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -33,12 +39,33 @@ const DashboardLayout = ({ children }) => {
   const user = session?.user;
   const userRole = user?.role || "customer";
 
-  // ============ REDIRECT IF NOT LOGGED IN ============
+  // ============ ROLE ROUTE GUARD ============
+  // Prottek role er dashboard prefix fixed. Wrong role URL e gele
+  // nijer dashboard e redirect kora hoy.
+  const requiredRole = pathname?.startsWith("/dashboard/admin")
+    ? "admin"
+    : pathname?.startsWith("/dashboard/vendor")
+      ? "vendor"
+      : pathname?.startsWith("/dashboard/customer")
+        ? "customer"
+        : null;
+
+  const isWrongRole =
+    Boolean(user) && Boolean(requiredRole) && userRole !== requiredRole;
+
+  // ============ REDIRECT IF NOT LOGGED IN / WRONG ROLE ============
   useEffect(() => {
-    if (!isPending && !user) {
+    if (isPending) return;
+
+    if (!user) {
       router.replace("/login");
+      return;
     }
-  }, [isPending, user, router]);
+
+    if (requiredRole && userRole !== requiredRole) {
+      router.replace(ROLE_HOME[userRole] || "/dashboard");
+    }
+  }, [isPending, user, userRole, requiredRole, router]);
 
   // ============ ROLE BASED NAVIGATION ============
   const navItems = {
@@ -142,8 +169,8 @@ const DashboardLayout = ({ children }) => {
     }
   };
 
-  // ============ LOADING STATE ============
-  if (isPending || !user) {
+  // ============ LOADING / REDIRECTING STATE ============
+  if (isPending || !user || isWrongRole) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF6EE]">
         <div className="text-center">

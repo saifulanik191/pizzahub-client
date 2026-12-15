@@ -17,10 +17,6 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    // CHANGED: "/add-group", "/my-groups" ar "/groups/:path*" — ei tinta
-    // route remove kora hoise, karon study-group feature ta ekhon
-    // pizzahub menu e replace hoye geche. "/menu" public (login lagbe na).
-    "/protected",
     "/dashboard/:path*",
     // Doc: Item Details (/menu/[id]) PRIVATE — logged-out hole Sign In e
     // redirect. ("/menu" browse public — ei matcher e asbe na, karon

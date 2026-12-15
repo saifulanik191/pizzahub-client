@@ -21,8 +21,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Auth is **better-auth** (MongoDB adapter + JWT plugin):
   - server config: `src/app/lib/auth.js` (constructs `MongoClient` at import time — app crashes without `MONGODB_URI`)
   - client: `src/app/lib/auth-client.js`; handlers: `src/app/api/auth/[...all]/route.js`
-  - fetch tokens with `getTokenFromServer()` in server components, `getTokenFromClient()` on the client; pass as a Bearer header.
-- Route protection lives in `src/proxy.js` (Next 16's middleware-style `proxy()` + `config.matcher`), redirecting unauthenticated users to `/login` for `/add-group`, `/groups/*`, `/my-groups`, `/protected`. New protected routes must be added to that matcher.
+  - fetch tokens with `getTokenFromServer()` where needed; pass as a Bearer header.
+- Route protection lives in `src/proxy.js` (Next 16's middleware-style `proxy()` + `config.matcher`), redirecting unauthenticated users to `/login` for `/dashboard/*` and `/menu/:id`. New protected routes must be added to that matcher.
 
 ## Environment
 

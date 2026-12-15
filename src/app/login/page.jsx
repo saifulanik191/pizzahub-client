@@ -4,14 +4,23 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pizza, X, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 
 import { authClient } from "../lib/auth-client";
+
+const roleDashboard = (role) =>
+  role === "vendor"
+    ? "/dashboard/vendor"
+    : role === "admin"
+      ? "/dashboard/admin"
+      : "/dashboard/customer";
 
 const LoginPage = () => {
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   // ============ LOGIN FUNCTION ============
@@ -39,7 +48,7 @@ const LoginPage = () => {
 
       console.log("PizzaHub Login Successful:", data);
 
-      router.replace("/");
+      router.replace(roleDashboard(data?.user?.role));
       router.refresh();
     } catch (error) {
       console.error("Login Error:", error);
@@ -47,6 +56,28 @@ const LoginPage = () => {
       setErrorMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ============ GOOGLE LOGIN FUNCTION ============
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    setErrorMessage("");
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+
+      if (error) {
+        setErrorMessage(error.message || "Google sign-in failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Google Login Error:", error);
+      setErrorMessage("Google sign-in failed. Please try again.");
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -214,6 +245,25 @@ const LoginPage = () => {
               )}
             </button>
           </form>
+
+          {/* ============ GOOGLE LOGIN ============ */}
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#EDE3D9]" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#96877B]">
+              or
+            </span>
+            <span className="h-px flex-1 bg-[#EDE3D9]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={googleLoading || loading}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCCDB8] bg-white text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:bg-[#FFFAF5] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FcGoogle className="h-5 w-5" />
+            {googleLoading ? "Redirecting to Google..." : "Continue with Google"}
+          </button>
 
           {/* ============ SIGNUP LINK ============ */}
           <p className="mt-6 text-center text-[12px] text-[#77716C]">

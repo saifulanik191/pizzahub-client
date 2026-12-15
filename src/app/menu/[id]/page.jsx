@@ -40,6 +40,10 @@ const PizzaDetails = () => {
   const { id } = useParams();
   const router = useRouter();
 
+  // ============ SESSION (vendor details page block korar jonno) ============
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const currentRole = session?.user?.role;
+
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -61,6 +65,14 @@ const PizzaDetails = () => {
 
   // ============ MENU ITEM FETCH (public — login lagbe na) ============
   useEffect(() => {
+    if (sessionPending) return;
+
+    // Vendor ra details page dekhte parbe na — order only for customers.
+    // (Render e vendor block state agei handle hoy, tai fetch skip.)
+    if (currentRole === "vendor") {
+      return;
+    }
+
     const fetchItem = async () => {
       try {
         setLoading(true);
@@ -84,7 +96,7 @@ const PizzaDetails = () => {
     };
 
     if (id) fetchItem();
-  }, [id]);
+  }, [id, sessionPending, currentRole]);
 
   // Gallery images: images[] thakle sheta, nahole single imageUrl
   const gallery = useMemo(() => {
@@ -196,8 +208,43 @@ const PizzaDetails = () => {
     }
   };
 
+  // ============ VENDOR BLOCKED FROM DETAILS PAGE ============
+  if (!sessionPending && currentRole === "vendor") {
+    return (
+      <div className="mx-auto mt-20 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <AlertCircle className="mx-auto h-12 w-12 text-[#f12f2b]" />
+
+        <h2 className="mt-4 text-xl font-bold text-[#141414]">
+          Order is available to customers only
+        </h2>
+
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Vendor accounts can&apos;t view the customer ordering page. Manage
+          your menu and customer orders from the Vendor Dashboard.
+        </p>
+
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link
+            href="/menu"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#141414] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Menu
+          </Link>
+
+          <Link
+            href="/dashboard/vendor/orders"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCCDB8] px-5 py-2.5 text-sm font-semibold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24]"
+          >
+            Customer Orders
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   // ============ LOADING STATE ============
-  if (loading) {
+  if (sessionPending || loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-white">
         <Loader2 className="h-8 w-8 animate-spin text-[#f12f2b]" />

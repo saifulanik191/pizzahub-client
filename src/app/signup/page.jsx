@@ -13,6 +13,7 @@ import {
   ImagePlus,
   LoaderCircle,
 } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 
 import { authClient } from "../lib/auth-client";
 
@@ -21,6 +22,7 @@ const SignUpPage = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   // ============ PROFILE IMAGE STATES ============
@@ -130,6 +132,28 @@ const SignUpPage = () => {
       setErrorMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ============ GOOGLE SIGN UP / SIGN IN ============
+  const handleGoogleSignUp = async () => {
+    setGoogleLoading(true);
+    setErrorMessage("");
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+
+      if (error) {
+        setErrorMessage(error.message || "Google sign-up failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Google Signup Error:", error);
+      setErrorMessage("Google sign-up failed. Please try again.");
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -398,6 +422,25 @@ const SignUpPage = () => {
               )}
             </button>
           </form>
+
+          {/* ============ GOOGLE SIGN UP ============ */}
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#EDE3D9]" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#96877B]">
+              or
+            </span>
+            <span className="h-px flex-1 bg-[#EDE3D9]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleSignUp}
+            disabled={googleLoading || loading}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCCDB8] bg-white text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:bg-[#FFFAF5] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FcGoogle className="h-5 w-5" />
+            {googleLoading ? "Redirecting to Google..." : "Continue with Google"}
+          </button>
 
           {/* ============ LOGIN LINK ============ */}
           <p className="mt-5 text-center text-[12px] text-[#77716C]">
