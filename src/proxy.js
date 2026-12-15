@@ -4,13 +4,32 @@ import { auth } from "./app/lib/auth";
 
 // This function can be marked `async` if using `await` inside
 export async function proxy(request) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  // console.log(user);
-  const user = session?.user;
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
 
-  if (!user) {
+    const user = session?.user;
+
+    if (!user) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+
+    return NextResponse.next();
+  } catch (error) {
+    // DB/auth temporary failure e "Internal Server Error" page na dekhiye
+    // session cookie thakle client-side dashboard ke handle korte dei.
+    // Server API gulo still JWT verify kore protect kore.
+    console.error("Proxy auth check failed:", error);
+
+    const hasSessionCookie = request.cookies
+      .getAll()
+      .some((cookie) => cookie.name.includes("better-auth.session_token"));
+
+    if (hasSessionCookie) {
+      return NextResponse.next();
+    }
+
     return NextResponse.redirect(new URL("/login", request.url));
   }
 }

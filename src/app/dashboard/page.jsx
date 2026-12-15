@@ -62,7 +62,7 @@ const Dashboard = () => {
       },
       {
         name: "Browse Menu",
-        href: "/menu",
+        href: "/dashboard/customer/menu",
         icon: Utensils,
         tint: "bg-[#FFF3D1] text-[#B07C00]",
         description: "Explore pizzas and place a new order.",

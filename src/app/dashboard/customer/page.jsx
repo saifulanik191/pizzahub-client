@@ -243,7 +243,7 @@ const CustomerDashboard = () => {
               </div>
 
               <Link
-                href="/menu"
+                href="/dashboard/customer/menu"
                 className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
               >
                 <Utensils className="h-4 w-4" />
@@ -266,7 +266,7 @@ const CustomerDashboard = () => {
                 </p>
 
                 <Link
-                  href="/menu"
+                  href="/dashboard/customer/menu"
                   className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#B92D24] transition hover:underline"
                 >
                   Browse Menu

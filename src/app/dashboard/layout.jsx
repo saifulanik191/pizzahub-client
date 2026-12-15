@@ -77,7 +77,7 @@ const DashboardLayout = ({ children }) => {
       },
       {
         name: "Browse Menu",
-        href: "/menu",
+        href: "/dashboard/customer/menu",
         icon: Utensils,
       },
     ],
