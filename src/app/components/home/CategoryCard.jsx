@@ -1,122 +1,87 @@
-import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import Reveal from "../motion/Reveal";
+import { MARKETPLACE_CATEGORIES } from "../../lib/categories";
 
 // ============================================================
-// HOME — DYNAMIC SECTION 2: PIZZA CATEGORIES
-// Doc: users can explore items by these 6 categories —
-//   Classic Pizzas / Vegetarian Pizzas / Meat Lovers /
-//   Specialty / Gourmet Pizzas / Sides & Appetizers /
-//   Beverages & Desserts
-// Proto card "/menu?category=..." link kore — Browse Menu ei
-// category preselect kore (MenuGrid useSearchParams use kore).
+// HOME — POPULAR CATEGORIES
+// Reuses the shared MARKETPLACE_CATEGORIES content and links each
+// card into the existing /menu?category=... browse filter.
 // ============================================================
-
-const categories = [
-  {
-    title: "Classic Pizzas",
-    image: "/images/pizzas/pizza-13.jpg",
-    alt: "Wood-fired classic margherita pizza",
-  },
-  {
-    title: "Vegetarian Pizzas",
-    image: "/images/pizzas/pizza-08.jpg",
-    alt: "Vegetarian pizza with tomatoes and herbs",
-  },
-  {
-    title: "Meat Lovers",
-    image: "/images/pizzas/pizza-01.jpg",
-    alt: "Meat lovers pizza with sausage and mushrooms",
-  },
-  {
-    title: "Specialty / Gourmet Pizzas",
-    image: "/images/pizzas/pizza-12.jpg",
-    alt: "Gourmet pizza served on a marble board",
-  },
-  {
-    title: "Sides & Appetizers",
-    image: "/images/french-fry.png",
-    alt: "Crispy french fries",
-  },
-  {
-    title: "Beverages & Desserts",
-    image: "/images/soft-drink.png",
-    alt: "Cold soft drink with ice",
-  },
-];
-
-function ArrowIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="h-4 w-4"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h13M13 6l6 6-6 6" />
-    </svg>
-  );
-}
 
 export default function CategoryCards() {
   return (
-    <section className="relative z-20 -mt-16 bg-transparent px-5 pb-16 sm:-mt-20 lg:-mt-[70px]">
-      <div className="mx-auto max-w-[1300px]">
+    <section id="categories" className="scroll-mt-32 bg-paper py-16 sm:py-20">
+      <div className="container-page">
+        {/* ============ SECTION HEADER ============ */}
         <Reveal>
-          <div className="mx-auto mb-8 max-w-2xl text-center lg:mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#f12f2b]">
-              Pizza Categories
-            </p>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+            <div className="max-w-2xl">
+              <p className="eyebrow">Shop by category</p>
 
-            <h2 className="mt-3 text-3xl font-black leading-[1.1] tracking-[-0.03em] text-[#141414] sm:text-4xl">
-              Explore by <span className="text-[#f12f2b]">category</span>
-            </h2>
+              <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[44px]">
+                Find your next favourite thing.
+              </h2>
+
+              <p className="mt-4 text-base leading-7 text-muted">
+                Six categories, endless good finds — all from local buyers and
+                sellers.
+              </p>
+            </div>
+
+            <Link
+              href="/categories"
+              className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-brand-700 transition hover:text-brand-900"
+            >
+              View all categories
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4 transition group-hover:translate-x-1"
+              />
+            </Link>
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1  gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.slice(0, 3).map((category, index) => (
-            <Reveal key={category.title} delay={(index % 3) * 0.08}>
-              <article className="group relative isolate h-[420px] overflow-hidden rounded-[12px] bg-white shadow-[0_18px_35px_rgba(0,0,0,0.09)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_45px_rgba(0,0,0,0.14)]">
-                {/* Red header with a deep curved lower edge */}
-                <div className="absolute inset-x-0 top-0 h-[220px] rounded-b-[42%_28%] bg-[#f52f2b]" />
+        {/* ============ CATEGORY CARDS ============ */}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {MARKETPLACE_CATEGORIES.map((category, index) => {
+            const Icon = category.icon;
 
-                <div className="relative z-10 flex flex-col items-center px-6 pt-[38px] text-center">
-                  <h3 className="text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-white">
+            return (
+              <Reveal key={category.slug} delay={(index % 3) * 0.06}>
+                <Link
+                  href={`/menu?category=${encodeURIComponent(category.title)}`}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition duration-300 group-hover:bg-brand-700 group-hover:text-white group-hover:ring-brand-700">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition duration-300 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white">
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </span>
+                  </div>
+
+                  <h3 className="mt-6 text-xl font-extrabold tracking-[-0.025em] text-ink">
                     {category.title}
                   </h3>
 
-                  <Link
-                    href={`/menu?category=${encodeURIComponent(category.title)}`}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#ffb900] px-[15px] py-[8px] text-[12px] font-extrabold text-white transition-colors duration-200 hover:bg-[#ffb900]"
-                  >
-                    <ArrowIcon />
-                    SEE MENU
-                  </Link>
-                </div>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-muted">
+                    {category.description}
+                  </p>
 
-                {/* Circular product photo overlapping the red header */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-center pb-6">
-                  <div className="h-[200px] w-[200px] overflow-hidden rounded-full bg-[#FFF1E2] ring-4 ring-[#ffb900] shadow-[0_14px_28px_rgba(0,0,0,0.18)] transition-transform duration-300 group-hover:scale-[1.05]">
-                    <Image
-                      src={category.image}
-                      alt={category.alt}
-                      width={400}
-                      height={400}
-                      sizes="(max-width: 640px) 200px, 200px"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+                  <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-subtle">
+                    {category.examples}
+                  </p>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

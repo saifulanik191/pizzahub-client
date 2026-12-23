@@ -1,15 +1,14 @@
 "use client";
 
 // ============================================================
-// CHANGED: Ei file ta ekhon PIZZA DETAILS page (age /groups/[id] e chilo,
-// "groups" er nam "menu" kora hoyeche — tai ekhon /menu/[id] e).
-// Image 2 theke card e click korle ekhane asbe.
-// Data ashe notun /menu-items/:id public API theke (token lagbe na).
+// LISTING DETAILS PAGE — /menu/[id]
+// Clicking a card opens this page.
+// Data comes from the public /menu-items/:id API (no token needed).
 //
-// ORDER FORM (doc): Delivery Date, Delivery Address, Additional Message.
-// Customer / vendor / item server-side theke detect hoy — client shudhu
-// form fields pathay. Admin order dite parbe na, vendor nijer item
-// order korte parbe na (server 403 dey, ekhane ageo check).
+// ORDER FORM: Delivery Date, Delivery Address, Additional Message.
+// Buyer / seller / item are detected server-side — the client only
+// sends the form fields. Admin accounts can't order, and sellers
+// can't order their own listing (server returns 403; checked here too).
 // ============================================================
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -20,7 +19,7 @@ import {
   ArrowLeft,
   Loader2,
   AlertCircle,
-  Pizza,
+  Tag,
   MapPin,
   Mail,
   Calendar,
@@ -32,17 +31,20 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/app/lib/auth-client";
+import { isApprovedSeller, normalizeRole } from "@/app/lib/roles";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
 
-const PizzaDetails = () => {
+const ListingDetails = () => {
   const { id } = useParams();
   const router = useRouter();
 
-  // ============ SESSION (vendor details page block korar jonno) ============
+  // ============ SESSION (seller details page block korar jonno) ============
   const { data: session, isPending: sessionPending } = authClient.useSession();
-  const currentRole = session?.user?.role;
+  // Canonical role: user / seller / admin (legacy customer/vendor normalized)
+  const currentRole = session?.user ? normalizeRole(session.user.role) : null;
+  const currentSellerApproved = isApprovedSeller(session?.user);
 
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,13 +65,13 @@ const PizzaDetails = () => {
   // (Effect er budite setState kora jabe na — derived value hishebe thakbe.)
   const [selectedImage, setSelectedImage] = useState("");
 
-  // ============ MENU ITEM FETCH (public — login lagbe na) ============
+  // ============ LISTING DETAILS FETCH (public — login not required) ============
   useEffect(() => {
     if (sessionPending) return;
 
-    // Vendor ra details page dekhte parbe na — order only for customers.
-    // (Render e vendor block state agei handle hoy, tai fetch skip.)
-    if (currentRole === "vendor") {
+    // Seller accounts can't open the buyer ordering page.
+    // (Render e seller block state agei handle hoy, tai fetch skip.)
+    if (currentRole === "seller") {
       return;
     }
 
@@ -88,7 +90,7 @@ const PizzaDetails = () => {
 
         setItem(data);
       } catch (err) {
-        console.error("Menu Item Fetch Error:", err);
+        console.error("Listing Fetch Error:", err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -112,9 +114,9 @@ const PizzaDetails = () => {
       ? selectedImage
       : gallery[0] || "";
   // ============ ORDER PLACE FUNCTION ============
-  // Customer "Order Now" click korle eta POST /orders call korbe.
-  // Login na thakle /login e pathabe. Order pending thakbe — vendor
-  // Customer Orders page theke accept/reject korbe.
+  // Clicking "Order Now" calls POST /orders.
+  // If not logged in, redirect to /login. The order starts as pending;
+  // the seller accepts or rejects it from the Seller Orders page.
   const handleOrder = async () => {
     const { data: sessionData } = await authClient.getSession();
     const currentUser = sessionData?.user;
@@ -138,17 +140,19 @@ const PizzaDetails = () => {
     }
 
     // Quick role checks (server o enforce kore)
-    if (currentUser.role === "admin") {
-      toast.error("Admin accounts can't place customer orders.");
+    const currentUserRole = normalizeRole(currentUser.role);
+    if (currentUserRole === "admin") {
+      toast.error("Admin accounts can't place orders.");
       return;
     }
 
-    if (
-      currentUser.role === "vendor" &&
-      item.vendorEmail &&
-      item.vendorEmail === currentUser.email
-    ) {
-      toast.error("You can't order your own menu item.");
+    if (currentUserRole === "seller") {
+      toast.error("Seller accounts can't place buyer orders from this page.");
+      return;
+    }
+
+    if (item?.vendorEmail && item.vendorEmail === currentUser.email) {
+      toast.error("You can't order your own listing.");
       return;
     }
 
@@ -184,7 +188,7 @@ const PizzaDetails = () => {
       if (!res.ok) throw new Error(data.message || "Failed to place order");
 
       toast.success(
-        data.message || "Order placed! The vendor will accept it shortly.",
+        data.message || "Order placed! The seller will accept it shortly.",
         { id: toastId },
       );
 
@@ -197,7 +201,7 @@ const PizzaDetails = () => {
 
       if (err instanceof TypeError || String(err.message).includes("fetch")) {
         toast.error(
-          "Can't reach the server — run 'node index.js' in pizzahub-server.",
+          "Can't reach the server — run 'node index.js' in bechakena-server.",
           { id: toastId },
         );
       } else {
@@ -208,35 +212,40 @@ const PizzaDetails = () => {
     }
   };
 
-  // ============ VENDOR BLOCKED FROM DETAILS PAGE ============
-  if (!sessionPending && currentRole === "vendor") {
+  // ============ SELLER BLOCKED FROM DETAILS PAGE ============
+  if (!sessionPending && currentRole === "seller") {
     return (
       <div className="mx-auto mt-20 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <AlertCircle className="mx-auto h-12 w-12 text-[#f12f2b]" />
+        <AlertCircle className="mx-auto h-12 w-12 text-[#21614F]" />
 
-        <h2 className="mt-4 text-xl font-bold text-[#141414]">
-          Order is available to customers only
+        <h2 className="mt-4 text-xl font-bold text-[#14201C]">
+          Ordering is available to buyers only
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Vendor accounts can&apos;t view the customer ordering page. Manage
-          your menu and customer orders from the Vendor Dashboard.
+          {currentSellerApproved
+            ? "Seller accounts can't use the buyer ordering page. Manage your listings and buyer orders from the Seller Dashboard."
+            : "Your seller account is pending admin approval, so buyer ordering and seller tools are locked for now. Check your application status from the Seller Dashboard."}
         </p>
 
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             href="/menu"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#141414] px-5 py-2.5 text-sm font-semibold text-white"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#14201C] px-5 py-2.5 text-sm font-semibold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Menu
+            Back to Listings
           </Link>
 
           <Link
-            href="/dashboard/vendor/orders"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCCDB8] px-5 py-2.5 text-sm font-semibold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24]"
+            href={
+              currentSellerApproved
+                ? "/dashboard/vendor/orders"
+                : "/dashboard/vendor"
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3DCD0] px-5 py-2.5 text-sm font-semibold text-[#14201C] transition hover:border-[#15493A] hover:text-[#15493A]"
           >
-            Customer Orders
+            {currentSellerApproved ? "Seller Orders" : "Seller Dashboard"}
           </Link>
         </div>
       </div>
@@ -247,7 +256,7 @@ const PizzaDetails = () => {
   if (sessionPending || loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-white">
-        <Loader2 className="h-8 w-8 animate-spin text-[#f12f2b]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#21614F]" />
       </div>
     );
   }
@@ -256,18 +265,18 @@ const PizzaDetails = () => {
   if (error || !item) {
     return (
       <div className="mx-auto mt-20 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <AlertCircle className="mx-auto h-12 w-12 text-[#f12f2b]" />
+        <AlertCircle className="mx-auto h-12 w-12 text-[#21614F]" />
 
-        <h2 className="mt-4 text-xl font-bold text-[#141414]">Oops!</h2>
+        <h2 className="mt-4 text-xl font-bold text-[#14201C]">Oops!</h2>
 
         <p className="mt-2 text-slate-600">{error || "Item not found"}</p>
 
         <Link
           href="/menu"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#141414] px-5 py-2.5 text-sm font-semibold text-white"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#14201C] px-5 py-2.5 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Menu
+          Back to Listings
         </Link>
       </div>
     );
@@ -283,16 +292,16 @@ const PizzaDetails = () => {
         {/* ============ BACK BUTTON ============ */}
         <Link
           href="/menu"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-[#f12f2b]"
+          className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-[#21614F]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Menu
+          Back to Listings
         </Link>
 
         <div className="grid gap-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-2">
           {/* ============ ITEM IMAGE GALLERY ============ */}
           <div>
-            <div className="flex h-72 w-full items-center justify-center overflow-hidden rounded-xl bg-[#FAF6EE] sm:h-[420px]">
+            <div className="flex h-72 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F7F4EE] sm:h-[420px]">
               {activeImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -301,7 +310,7 @@ const PizzaDetails = () => {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <Pizza className="h-24 w-24 text-[#f12f2b]/40" />
+                <Tag className="h-24 w-24 text-[#21614F]/40" />
               )}
             </div>
 
@@ -315,7 +324,7 @@ const PizzaDetails = () => {
                     onClick={() => setSelectedImage(src)}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${
                       activeImage === src
-                        ? "border-[#f12f2b]"
+                        ? "border-[#21614F]"
                         : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                     aria-label="View image"
@@ -336,7 +345,7 @@ const PizzaDetails = () => {
           <div>
             {/* Category badge + availability */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-[#FFF1E2] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#f12f2b]">
+              <span className="inline-flex items-center rounded-full bg-[#F7F4EE] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#21614F]">
                 {item.category || "Others"}
               </span>
 
@@ -347,33 +356,33 @@ const PizzaDetails = () => {
               )}
             </div>
 
-            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.02em] text-[#141414] sm:text-4xl">
+            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.02em] text-[#14201C] sm:text-4xl">
               {item.name}
             </h1>
 
             {/* Price */}
-            <p className="mt-4 text-4xl font-extrabold text-[#f12f2b]">
+            <p className="mt-4 text-4xl font-extrabold text-[#21614F]">
               ${Number(item.price || 0).toFixed(2)}
             </p>
 
             {/* Description */}
             <p className="mt-6 leading-7 text-slate-600">
-              {item.description || "Freshly made, just for you."}
+              {item.description || "The seller hasn't added a description yet."}
             </p>
 
-            {/* Meta info (location / vendor / added date) */}
+            {/* Meta info (location / seller / added date) */}
             <div className="mt-8 space-y-3 border-t border-slate-100 pt-6 text-sm text-slate-600">
               {item.location && (
                 <p className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[#f12f2b]" />
+                  <MapPin className="h-4 w-4 text-[#21614F]" />
                   {item.location}
                 </p>
               )}
 
               {(item.vendorName || item.vendorEmail) && (
                 <p className="flex items-center gap-2">
-                  <Store className="h-4 w-4 text-[#f12f2b]" />
-                  {item.vendorName || "Restaurant"}
+                  <Store className="h-4 w-4 text-[#21614F]" />
+                  {item.vendorName || "Seller"}
                   {item.vendorEmail ? (
                     <span className="flex items-center gap-1 text-slate-400">
                       <Mail className="h-3.5 w-3.5" />
@@ -385,7 +394,7 @@ const PizzaDetails = () => {
 
               {item.createdAt && (
                 <p className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#f12f2b]" />
+                  <Calendar className="h-4 w-4 text-[#21614F]" />
                   Added:{" "}
                   {new Date(item.createdAt).toLocaleDateString("en-GB", {
                     day: "numeric",
@@ -416,7 +425,7 @@ const PizzaDetails = () => {
                         <Minus className="h-4 w-4" />
                       </button>
 
-                      <span className="w-6 text-center font-extrabold text-[#141414]">
+                      <span className="w-6 text-center font-extrabold text-[#14201C]">
                         {quantity}
                       </span>
 
@@ -433,7 +442,7 @@ const PizzaDetails = () => {
                     {/* Total price */}
                     <span className="text-sm font-bold text-slate-500">
                       Total:{" "}
-                      <span className="text-[#f12f2b]">
+                      <span className="text-[#21614F]">
                         ${(Number(item.price || 0) * quantity).toFixed(2)}
                       </span>
                     </span>
@@ -456,7 +465,7 @@ const PizzaDetails = () => {
                         min={today}
                         value={deliveryDate}
                         onChange={(e) => setDeliveryDate(e.target.value)}
-                        className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-[#141414] outline-none transition focus:border-[#f12f2b]"
+                        className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-[#14201C] outline-none transition focus:border-[#21614F]"
                       />
                     </div>
 
@@ -476,7 +485,7 @@ const PizzaDetails = () => {
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         placeholder="House, road, area, city..."
                         maxLength={200}
-                        className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-[#141414] outline-none transition focus:border-[#f12f2b]"
+                        className="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-[#14201C] outline-none transition focus:border-[#21614F]"
                       />
                     </div>
 
@@ -495,9 +504,9 @@ const PizzaDetails = () => {
                         rows={3}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Extra spicy, no onions, ring the bell..."
+                        placeholder="Pickup time, preferred colour, any questions..."
                         maxLength={500}
-                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-[#141414] outline-none transition focus:border-[#f12f2b]"
+                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-[#14201C] outline-none transition focus:border-[#21614F]"
                       />
                     </div>
                   </div>
@@ -506,7 +515,7 @@ const PizzaDetails = () => {
                   <button
                     onClick={handleOrder}
                     disabled={ordering}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] px-10 py-4 text-sm font-extrabold uppercase tracking-wide text-[#141414] transition hover:bg-[#f0b400] disabled:opacity-70 sm:w-auto"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#E39A3B] px-10 py-4 text-sm font-extrabold uppercase tracking-wide text-[#14201C] transition hover:bg-[#f0b400] disabled:opacity-70 sm:w-auto"
                   >
                     {ordering ? (
                       <>
@@ -523,8 +532,8 @@ const PizzaDetails = () => {
                   </button>
 
                   <p className="mt-3 text-xs text-slate-400">
-                    The vendor accepts or rejects every order — track the
-                    status from your My Orders page.
+                    The seller accepts or rejects every order — track the status
+                    from your My Orders page.
                   </p>
                 </>
               ) : (
@@ -541,4 +550,4 @@ const PizzaDetails = () => {
   );
 };
 
-export default PizzaDetails;
+export default ListingDetails;

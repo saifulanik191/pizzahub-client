@@ -1,10 +1,8 @@
 "use client";
 
 // ============================================================
-// HOME — "CUSTOMER TESTIMONIALS" SECTION
+// HOME — "COMMUNITY STORIES" SECTION
 // Three review cards: star rating, quote, avatar + name + role.
-// Cream band (#FAF6EE) so it sits between the white "Why choose"
-// section and the dark CTA.
 // ============================================================
 
 import { Star } from "lucide-react";
@@ -14,75 +12,76 @@ import Reveal from "../motion/Reveal";
 const testimonials = [
   {
     quote:
-      "The Margherita arrived bubbling hot in under twenty minutes. Best pizza in Dhanmondi, no contest.",
+      "I found a barely-used camera for half the price of a new one — and it was a ten-minute bike ride away. It felt like a proper find.",
     name: "Rafi Ahmed",
-    role: "Regular customer · Dhanmondi",
+    role: "Buyer · Dhanmondi, Dhaka",
     initials: "RA",
-    avatar: "bg-[#f12f2b] text-white",
+    avatar: "bg-brand-700 text-white",
   },
   {
     quote:
-      "I run a small shop and PizzaHub put my menu in front of hundreds of hungry customers in a single week.",
+      "My old bookshelves were taking up space. I listed them on a Sunday and they were gone by Wednesday — to a student two streets over.",
     name: "Nusrat Karim",
-    role: "Vendor · Gulshan",
+    role: "Seller · Gulshan, Dhaka",
     initials: "NK",
-    avatar: "bg-[#FFC107] text-[#141414]",
+    avatar: "bg-accent-400 text-ink",
   },
   {
     quote:
-      "Order tracking is the best part — I always know exactly when dinner is arriving, right from my dashboard.",
+      "The order updates are clear and the seller answered every question before I paid. That is exactly how second-hand shopping should feel.",
     name: "Tanvir Hasan",
-    role: "Food blogger · Banani",
+    role: "Buyer · Banani, Dhaka",
     initials: "TH",
-    avatar: "bg-[#141414] text-white",
+    avatar: "bg-brand-900 text-paper",
   },
 ];
 
 export default function Testimonials() {
   return (
-    <section className="bg-[#FAF6EE] py-16 sm:py-20">
-      <div className="mx-auto container px-4 sm:px-6 lg:px-8">
+    <section className="bg-paper py-16 sm:py-20">
+      <div className="container-page">
         {/* ============ SECTION HEADER ============ */}
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#f12f2b]">
-            Customer testimonials
-          </p>
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow justify-center">Community stories</p>
 
-          <h2 className="mt-4 text-4xl font-black leading-[1.08] tracking-[-0.04em] text-[#141414] sm:text-5xl">
-            Pizza people <span className="text-[#f12f2b]">talk about us.</span>
-          </h2>
+            <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[44px]">
+              Loved once. <span className="text-brand-700">Loved again.</span>
+            </h2>
 
-          <p className="mt-4 text-[#77716C]">
-            Real orders, real reviews — straight from the customers and vendors
-            who use PizzaHub every day.
-          </p>
-        </div>
+            <p className="mt-4 text-base leading-7 text-muted">
+              Real finds, real handovers — straight from the buyers and sellers
+              who make BechaKena.com feel like a neighbourhood.
+            </p>
+          </div>
+        </Reveal>
 
         {/* ============ REVIEW CARDS ============ */}
-        <Reveal>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <Reveal delay={0.05}>
+          <div className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
             {testimonials.map((item) => (
               <figure
                 key={item.name}
-                className="flex flex-col rounded-xl border border-[#E9DDCA] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="flex h-full flex-col rounded-3xl border border-line bg-white p-6 shadow-[0_1px_0_rgba(20,32,28,0.03)] transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card sm:p-7"
               >
                 {/* STAR RATING */}
                 <div className="flex gap-1" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }).map((_, index) => (
                     <Star
                       key={index}
-                      className="h-4 w-4 fill-[#FFC107] text-[#FFC107]"
+                      aria-hidden="true"
+                      className="h-4 w-4 fill-accent-400 text-accent-400"
                     />
                   ))}
                 </div>
 
                 {/* QUOTE */}
-                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-[#242424]">
+                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-ink/85">
                   &ldquo;{item.quote}&rdquo;
                 </blockquote>
 
                 {/* AUTHOR */}
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-[#EDE3D9] pt-5">
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-line-soft pt-5">
                   <span
                     className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-extrabold ${item.avatar}`}
                   >
@@ -90,13 +89,11 @@ export default function Testimonials() {
                   </span>
 
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-extrabold text-[#141414]">
+                    <p className="truncate text-sm font-extrabold text-ink">
                       {item.name}
                     </p>
 
-                    <p className="truncate text-xs text-[#A39A8F]">
-                      {item.role}
-                    </p>
+                    <p className="truncate text-xs text-muted">{item.role}</p>
                   </div>
                 </figcaption>
               </figure>

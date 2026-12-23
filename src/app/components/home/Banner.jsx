@@ -1,115 +1,224 @@
-import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import {
+  Armchair,
+  ArrowRight,
+  BadgeCheck,
+  Bike,
+  Camera,
+  CheckCircle2,
+  Heart,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 
 import Reveal from "../motion/Reveal";
 
 // ============================================================
 // HOME — HERO BANNER
-// Doc: clear headline, short description, CTA "Explore Pizza Menu"
-// ( -> /menu ), pizza-themed background. Framer Motion Reveal diye
-// subtle entrance animation.
+// Marketplace-first hero with product card collage built from
+// icon illustrations (no external images needed).
 // ============================================================
 
-const bullets = [
-  "Approved local pizzerias only",
-  "Free home delivery, 24 hours",
-  "Live order tracking in your dashboard",
+const trustPoints = [
+  "Verified sellers",
+  "Secure payments",
+  "Local pickup & delivery",
 ];
 
 export default function Banner() {
   return (
-    <section className="relative isolate min-h-[620px] overflow-hidden bg-[#f5efe2] pb-20 text-[#171717] lg:min-h-[740px]">
-      {/* Subtle food-doodle texture */}
+    <section className="relative isolate overflow-hidden border-b border-line/60 bg-paper">
+      {/* Subtle dot-grid texture, fading toward the bottom */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.10]"
+        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_78%)] [-webkit-mask-image:linear-gradient(to_bottom,black,transparent_78%)]"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse at 12% 30%, transparent 0 34px, #9b8d78 35px 37px, transparent 38px), radial-gradient(ellipse at 88% 72%, transparent 0 42px, #9b8d78 43px 45px, transparent 46px)",
-          backgroundSize: "190px 170px, 230px 210px",
+            "radial-gradient(circle at center, rgba(21,73,58,0.14) 1px, transparent 1.2px)",
+          backgroundSize: "24px 24px",
         }}
       />
 
-      {/* Small decorative ingredients */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-8 top-8 hidden text-5xl opacity-70 md:block"
-      >
-        🍄
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 left-10 hidden -rotate-12 text-6xl md:block"
-      >
-        🌶️
-      </span>
-
-      <div className="container relative mx-auto grid min-h-[620px] items-center gap-6 px-6 py-16 sm:px-10 lg:min-h-[740px] lg:grid-cols-[0.95fr_1.25fr]">
+      <div className="container-page relative grid items-center gap-10 py-12 sm:gap-12 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:py-20 xl:py-24">
         {/* ============ COPY ============ */}
-        <Reveal className="relative z-10 max-w-[570px] pt-8 lg:pt-0">
-          <div className="mb-7 inline-flex items-center bg-[#f12f2b] px-4 py-2 text-sm font-bold text-white shadow-sm">
-            Free Home Delivery 24 Hours
-            <span className="ml-4 -mr-6 border-y-[18px] border-l-[14px] border-y-transparent border-l-[#f12f2b]" />
-          </div>
+        <Reveal>
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-700 shadow-sm sm:text-[11px]">
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-accent-500" />
+            The community marketplace for new &amp; used goods
+          </span>
 
-          <h1 className="max-w-[590px] text-5xl font-black leading-[1.08] tracking-[-0.045em] sm:text-6xl lg:text-[64px]">
-            HOT &amp; FRESH PIZZA
+          <h1 className="mt-5 font-display text-[42px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[60px] xl:text-[68px]">
+            Buy smart.
             <br />
-            DELIVERED TO YOUR DOOR
+            Sell easy.
+            <br />
+            <span className="relative inline-block text-brand-700">
+              Love it twice.
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 260 12"
+                preserveAspectRatio="none"
+                className="absolute -bottom-2 left-0 h-2.5 w-full text-accent-400"
+              >
+                <path
+                  d="M3 8.5C58 3.5 142 2.5 257 6.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </h1>
 
-          <p className="mt-5 max-w-[520px] text-base font-medium leading-7 text-[#4c463f] sm:text-lg">
-            Browse menus from local pizzerias, pick your favorite, and order
-            with a delivery date and address — the vendor confirms it in
-            minutes.
+          <p className="mt-7 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
+            BechaKena.com brings local buyers and sellers together in one
+            trustworthy place. Discover quality new and used products for less —
+            or clear some space and turn the things you no longer use into
+            someone else&apos;s favourite thing.
           </p>
 
-          <ul className="mt-6 space-y-3 text-base font-medium sm:text-lg">
-            {bullets.map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f13b35] text-sm font-black text-white">
-                  ✓
-                </span>
-                {item}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/menu" className="btn btn-primary h-12 px-6 text-base">
+              Browse Listings
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/signup"
+              className="btn btn-secondary h-12 px-6 text-base"
+            >
+              <Tag aria-hidden="true" className="h-4 w-4 text-brand-700" />
+              Start Selling
+            </Link>
+          </div>
+
+          <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-6 text-sm font-semibold text-ink/75">
+            {trustPoints.map((point) => (
+              <li key={point} className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-brand-600"
+                />
+                {point}
               </li>
             ))}
           </ul>
-
-          {/* ============ CTA — doc: "Explore Pizza Menu" -> /menu ============ */}
-          <Link
-            href="/menu"
-            className="mt-10 inline-flex items-center gap-3 rounded-full bg-[#ffb900] px-8 py-4 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-1 hover:bg-[#f3a900]"
-          >
-            <svg
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.6 3H21l-2 8.2a2 2 0 0 1-2 1.5H8a2 2 0 0 1-2-1.6L3.6 2H1V0h4.2l.5 2H23l-2.5 11H8.1l-.4-2H19l1.2-5H6.2L5.2 4Z" />
-            </svg>
-            EXPLORE PIZZA MENU
-          </Link>
         </Reveal>
 
-        {/* ============ FOOD IMAGE + OFFER ============ */}
-        <Reveal
-          delay={0.15}
-          className="relative mx-auto flex w-full items-center justify-center lg:ml-auto"
-        >
-          <Image
-            width={600}
-            height={400}
-            src="/images/pizza.png"
-            alt="Freshly baked pizza with tomatoes and basil"
-            className="relative z-0 w-full"
-            priority
-          />
+        {/* ============ PRODUCT CARD COLLAGE ============ */}
+        <Reveal delay={0.12} className="relative">
+          <div className="relative mx-auto aspect-[5/4.3] w-full max-w-[540px]">
+            {/* Flat geometric accents */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[10%] top-[6%] h-[72%] w-[72%] rounded-full border border-dashed border-brand-300/70"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute right-[2%] top-[1%] h-20 w-20 rounded-full bg-accent-100 sm:h-24 sm:w-24"
+            />
 
-          <div className="absolute left-0 top-[30%] z-10 flex h-32 w-32 -rotate-6 flex-col items-center justify-center rounded-full bg-[#ffb900] text-white shadow-lg sm:left-[-2%] sm:h-40 sm:w-40">
-            <span className="text-lg font-bold">Offer!</span>
-            <span className="text-4xl font-black leading-none">$39</span>
+            {/* MAIN CARD — CAMERA */}
+            <div className="absolute left-0 top-[8%] z-10 w-[56%] rotate-[-2deg] rounded-[22px] border border-line bg-white p-2.5 shadow-lift sm:rounded-[26px] sm:p-3.5">
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[16px] bg-brand-50 sm:rounded-[18px]">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-1/3 bg-brand-100/70"
+                />
+                <Camera
+                  aria-hidden="true"
+                  strokeWidth={1.25}
+                  className="relative h-[68px] w-[68px] text-brand-700 sm:h-24 sm:w-24"
+                />
+
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-brand-700 shadow-sm sm:left-3 sm:top-3 sm:text-[10px]">
+                  Electronics
+                </span>
+
+                <span className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-white text-accent-500 shadow-sm sm:right-3 sm:top-3">
+                  <Heart aria-hidden="true" className="h-3.5 w-3.5" />
+                </span>
+              </div>
+
+              <div className="px-1 pb-0.5 pt-2.5 sm:pt-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[13px] font-extrabold leading-snug text-ink sm:text-base">
+                    Mirrorless camera
+                  </p>
+                  <p className="shrink-0 text-[13px] font-extrabold text-brand-700 sm:text-base">
+                    $340
+                  </p>
+                </div>
+
+                <p className="mt-0.5 text-[10px] font-semibold text-muted sm:text-xs">
+                  Like new · Dhanmondi, Dhaka
+                </p>
+
+                <div className="mt-2.5 flex items-center gap-2 sm:mt-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-[9px] font-bold text-white">
+                    SR
+                  </span>
+                  <span className="truncate text-[10px] font-semibold text-muted sm:text-xs">
+                    Sadia R. · Verified seller
+                  </span>
+                  <BadgeCheck
+                    aria-hidden="true"
+                    className="ml-auto h-4 w-4 shrink-0 text-brand-600"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* TOP-RIGHT MINI CARD — ARMCHAIR */}
+            <div className="absolute right-0 top-0 z-20 w-[39%] rotate-[3deg] rounded-[20px] border border-line bg-white p-2.5 shadow-card sm:rounded-[22px] sm:p-3">
+              <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-accent-50">
+                <Armchair
+                  aria-hidden="true"
+                  strokeWidth={1.4}
+                  className="h-9 w-9 text-accent-600 sm:h-14 sm:w-14"
+                />
+              </div>
+              <p className="mt-2 truncate text-[11px] font-extrabold text-ink sm:text-sm">
+                Vintage armchair
+              </p>
+              <p className="text-[10px] font-bold text-brand-700 sm:text-xs">
+                $120 · Good
+              </p>
+            </div>
+
+            {/* BOTTOM-RIGHT MINI CARD — BIKE */}
+            <div className="absolute bottom-[5%] right-[2%] z-20 w-[41%] rotate-[-2deg] rounded-[20px] border border-line bg-white p-2.5 shadow-card sm:rounded-[22px] sm:p-3">
+              <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-brand-900">
+                <Bike
+                  aria-hidden="true"
+                  strokeWidth={1.4}
+                  className="h-10 w-10 text-accent-300 sm:h-16 sm:w-16"
+                />
+              </div>
+              <p className="mt-2 truncate text-[11px] font-extrabold text-ink sm:text-sm">
+                City road bike
+              </p>
+              <p className="text-[10px] font-bold text-brand-700 sm:text-xs">
+                $210 · Very good
+              </p>
+            </div>
+
+            {/* FLOATING TRUST BADGE */}
+            <div className="absolute bottom-0 left-[2%] z-30 flex items-center gap-2 rounded-2xl border border-line bg-white px-2.5 py-2 shadow-lift sm:gap-3 sm:px-4 sm:py-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white sm:h-9 sm:w-9">
+                <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+              </span>
+              <span>
+                <span className="block text-[11px] font-extrabold leading-tight text-ink sm:text-xs">
+                  Buyer protection
+                </span>
+                <span className="block text-[9px] font-medium text-muted sm:text-[11px]">
+                  Secure payments, every time
+                </span>
+              </span>
+            </div>
           </div>
         </Reveal>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
 
 import {
   Menu,
@@ -12,20 +13,23 @@ import {
   ShoppingBag,
   Crown,
   ShieldCheck,
-  Salad,
+  Tag,
   Banknote,
-  Utensils,
-  Pizza,
+  LayoutGrid,
+  Clock,
 } from "lucide-react";
 
 import SidebarContent from "./SidebarContent";
+import Logo from "../components/brand/Logo";
 import { authClient } from "../lib/auth-client";
-
-const ROLE_HOME = {
-  customer: "/dashboard/customer",
-  vendor: "/dashboard/vendor",
-  admin: "/dashboard/admin",
-};
+import {
+  ROLE_BADGE_STYLES,
+  ROLE_HOME,
+  ROLE_LABELS,
+  isApprovedSeller,
+  normalizeRole,
+  normalizeSellerStatus,
+} from "../lib/roles";
 
 const DashboardLayout = ({ children }) => {
   const router = useRouter();
@@ -37,21 +41,31 @@ const DashboardLayout = ({ children }) => {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
-  const userRole = user?.role || "customer";
+  const userRole = normalizeRole(user?.role);
+  const sellerStatus = normalizeSellerStatus(user);
+  const sellerApproved = isApprovedSeller(user);
+  const isSellerPending = userRole === "seller" && !sellerApproved;
 
   // ============ ROLE ROUTE GUARD ============
-  // Prottek role er dashboard prefix fixed. Wrong role URL e gele
-  // nijer dashboard e redirect kora hoy.
+  // Each role has a fixed dashboard prefix. Wrong-role URLs redirect
+  // back to the user's own dashboard.
   const requiredRole = pathname?.startsWith("/dashboard/admin")
     ? "admin"
     : pathname?.startsWith("/dashboard/vendor")
-      ? "vendor"
+      ? "seller"
       : pathname?.startsWith("/dashboard/customer")
-        ? "customer"
+        ? "user"
         : null;
 
   const isWrongRole =
     Boolean(user) && Boolean(requiredRole) && userRole !== requiredRole;
+
+  // Pending/rejected sellers cannot open seller-only tools (also enforced
+  // server-side by proxy.js and the API role middleware).
+  const isBlockedSellerRoute =
+    Boolean(user) &&
+    isSellerPending &&
+    Boolean(pathname?.startsWith("/dashboard/vendor/"));
 
   // ============ REDIRECT IF NOT LOGGED IN / WRONG ROLE ============
   useEffect(() => {
@@ -64,42 +78,54 @@ const DashboardLayout = ({ children }) => {
 
     if (requiredRole && userRole !== requiredRole) {
       router.replace(ROLE_HOME[userRole] || "/dashboard");
+      return;
     }
-  }, [isPending, user, userRole, requiredRole, router]);
+
+    if (isBlockedSellerRoute) {
+      router.replace("/dashboard/vendor");
+    }
+  }, [
+    isPending,
+    user,
+    userRole,
+    requiredRole,
+    isBlockedSellerRoute,
+    router,
+  ]);
 
   // ============ ROLE BASED NAVIGATION ============
   const navItems = {
-    customer: [
+    user: [
       {
         name: "My Orders",
         href: "/dashboard/customer",
         icon: ClipboardList,
       },
       {
-        name: "Browse Menu",
+        name: "Browse Listings",
         href: "/dashboard/customer/menu",
-        icon: Utensils,
+        icon: LayoutGrid,
       },
     ],
 
-    vendor: [
+    seller: [
       {
         name: "Overview",
         href: "/dashboard/vendor",
         icon: Store,
       },
       {
-        name: "Add Menu Item",
+        name: "Add Listing",
         href: "/dashboard/vendor/add-menu-item",
         icon: PlusCircle,
       },
       {
-        name: "My Menu Items",
+        name: "My Listings",
         href: "/dashboard/vendor/menu-items",
-        icon: Salad,
+        icon: Tag,
       },
       {
-        name: "Customer Orders",
+        name: "Orders",
         href: "/dashboard/vendor/orders",
         icon: ShoppingBag,
       },
@@ -122,9 +148,9 @@ const DashboardLayout = ({ children }) => {
         icon: Users,
       },
       {
-        name: "Manage Menu Items",
+        name: "Manage Listings",
         href: "/dashboard/admin/menu-items",
-        icon: Salad,
+        icon: Tag,
       },
       {
         name: "Transactions",
@@ -135,20 +161,18 @@ const DashboardLayout = ({ children }) => {
   };
 
   // ============ GET ROLE NAV ITEMS ============
-  const currentNavItems = navItems[userRole] || [];
+  const currentNavItems = isSellerPending
+    ? [
+        { name: "Overview", href: "/dashboard/vendor", icon: Store },
+        { name: "Application Status", href: "/become-seller", icon: Clock },
+      ]
+    : navItems[userRole] || [];
 
   // ============ ROLE LABEL ============
-  const formattedRole = userRole
-    ? userRole.charAt(0).toUpperCase() + userRole.slice(1)
-    : "";
+  const formattedRole = ROLE_LABELS[userRole] || "Buyer";
 
   // ============ ROLE BADGE STYLE (matches Navbar) ============
-  const roleBadgeStyle =
-    userRole === "vendor"
-      ? "bg-orange-100 text-orange-700"
-      : userRole === "admin"
-        ? "bg-red-100 text-red-700"
-        : "bg-green-100 text-green-700";
+  const roleBadgeStyle = ROLE_BADGE_STYLES[userRole] || ROLE_BADGE_STYLES.user;
 
   // ============ LOGOUT FUNCTION ============
   const handleLogout = async () => {
@@ -170,13 +194,13 @@ const DashboardLayout = ({ children }) => {
   };
 
   // ============ LOADING / REDIRECTING STATE ============
-  if (isPending || !user || isWrongRole) {
+  if (isPending || !user || isWrongRole || isBlockedSellerRoute) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF6EE]">
+      <div className="flex min-h-screen items-center justify-center bg-paper">
         <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#B92D24] border-t-transparent" />
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-brand-700 border-t-transparent" />
 
-          <p className="mt-4 text-sm font-medium text-[#77716C]">
+          <p className="mt-4 text-sm font-medium text-muted">
             Loading dashboard...
           </p>
         </div>
@@ -185,22 +209,21 @@ const DashboardLayout = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE]">
+    <div className="min-h-screen bg-paper">
       {/* MOBILE TOPBAR */}
-      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E9DDCA] bg-[#F5EDDF] px-4 lg:hidden">
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24]">
-            <Pizza className="h-5 w-5" strokeWidth={2.2} />
-          </span>
-
-          <span className="text-lg font-extrabold tracking-tight text-[#242424]">
-            Pizza<span className="text-[#B92D24]">Hub</span>
-          </span>
-        </div>
+      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden">
+        <Link
+          href="/dashboard"
+          aria-label="BechaKena.com dashboard"
+          className="rounded-xl"
+        >
+          <Logo size="sm" />
+        </Link>
 
         <button
+          type="button"
           onClick={() => setMobileOpen(true)}
-          className="rounded-lg p-2 text-[#242424] transition hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+          className="rounded-full p-2 text-ink transition hover:bg-paper-deep hover:text-brand-700"
           aria-label="Open dashboard menu"
         >
           <Menu className="h-6 w-6" />
@@ -208,7 +231,7 @@ const DashboardLayout = ({ children }) => {
       </div>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-72 border-r border-[#E9DDCA] bg-[#F5EDDF] lg:block">
+      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-72 border-r border-line bg-white lg:block">
         <SidebarContent
           pathname={pathname}
           currentNavItems={currentNavItems}
@@ -226,10 +249,10 @@ const DashboardLayout = ({ children }) => {
         <>
           <div
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+            className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-[2px] lg:hidden"
           />
 
-          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 bg-[#F5EDDF] shadow-xl lg:hidden">
+          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 bg-white shadow-2xl lg:hidden">
             <SidebarContent
               pathname={pathname}
               currentNavItems={currentNavItems}
@@ -246,6 +269,30 @@ const DashboardLayout = ({ children }) => {
 
       {/* MAIN CONTENT */}
       <main className="min-h-[calc(100vh-64px)] p-4 sm:p-6 lg:ml-72 lg:min-h-screen lg:p-8">
+        {isSellerPending && (
+          <div
+            role="status"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200 bg-accent-50 px-5 py-4 text-sm text-ink"
+          >
+            <p className="flex items-start gap-2 font-semibold">
+              <Clock
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-4 shrink-0 text-accent-600"
+              />
+              {sellerStatus === "rejected"
+                ? "Your seller application was not approved. You can update and re-apply from the application page."
+                : "Your seller account is pending admin approval. Listing and seller tools unlock once approved."}
+            </p>
+
+            <Link
+              href="/become-seller"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-800"
+            >
+              Application status
+            </Link>
+          </div>
+        )}
+
         {children}
       </main>
     </div>

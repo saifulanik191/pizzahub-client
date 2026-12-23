@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
@@ -9,11 +10,13 @@ import { jwt } from "better-auth/plugins";
 // same warm instance e shob request "MongoTopologyClosedError" dito.
 // Ekhon client lazy connect hoy, fail korle notun client diye retry kore,
 // ar globalThis e cache thake jate warm invocation reuse korte pare.
-const DB_NAME = "pizzahub";
+const DB_NAME = process.env.MONGODB_DB_NAME || "bechakena";
+
+const PASSWORD_POLICY_REGEX = /^(?=.*[a-z])(?=.*[A-Z]).{6,128}$/;
 
 const mongoState =
-  globalThis.__pizzahubMongoState ||
-  (globalThis.__pizzahubMongoState = {
+  globalThis.__bechakenaMongoState ||
+  (globalThis.__bechakenaMongoState = {
     client: null,
     connecting: null,
   });
@@ -227,13 +230,28 @@ export const auth = betterAuth({
   database: mongodbAdapter(db),
   emailAndPassword: {
     enabled: true,
+    // Phase 03 policy: minimum 6 characters (Better Auth default is 8),
+    // plus at least one uppercase and one lowercase letter enforced in
+    // the before hook below.
+    minPasswordLength: 6,
+    maxPasswordLength: 128,
   },
   user: {
     additionalFields: {
+      // Canonical roles: user (Buyer), seller, admin. Legacy "customer"
+      // and "vendor" records are normalized in app/server code until the
+      // dedicated database migration runs.
       role: {
-        type: ["customer", "vendor", "admin"],
+        type: ["user", "seller", "admin"],
         required: true,
+        defaultValue: "user",
         input: true,
+      },
+      sellerStatus: {
+        type: ["pending", "approved", "rejected"],
+        required: false,
+        defaultValue: null,
+        input: false, // security: never accepted from client; set only by signup hook / admin API
       },
       premium: {
         type: "boolean",
@@ -242,6 +260,24 @@ export const auth = betterAuth({
         input: false, // security: যাতে কেউ API কল করে নিজেকে premium বানাতে না পারে
       },
     },
+  },
+  // ============ SERVER-SIDE SIGNUP VALIDATION ============
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+
+      const password = ctx.body?.password;
+      if (
+        typeof password !== "string" ||
+        !PASSWORD_POLICY_REGEX.test(password)
+      ) {
+        throw APIError.from("BAD_REQUEST", {
+          code: "INVALID_PASSWORD_POLICY",
+          message:
+            "Password must be 6-128 characters long and include at least one uppercase letter and one lowercase letter.",
+        });
+      }
+    }),
   },
   // ============ SECURITY HOOKS ============
   // Doc: "Admin accounts must not be created through public registration"
@@ -254,11 +290,36 @@ export const auth = betterAuth({
         async before(data, context) {
           const path = context?.path || "";
           const isPublicSignup =
-            path.includes("sign-up") || path.includes("sign-in/social");
+            path.includes("sign-up") ||
+            path.includes("sign-in/social") ||
+            path.includes("callback") ||
+            path.includes("oauth") ||
+            path.includes("link-account");
 
-          // Public registration theke admin account toiri HOTE PARBE NA
-          if (isPublicSignup && data.role !== "vendor" && data.role !== "customer") {
-            return { data: { ...data, role: "customer" } };
+          // Public registration can only create a buyer or a pending seller.
+          // Any client-supplied role (including "admin", arbitrary values,
+          // "customer", "vendor") is overwritten server-side.
+          if (isPublicSignup) {
+            const isSeller = data.role === "seller";
+            return {
+              data: {
+                ...data,
+                role: isSeller ? "seller" : "user",
+                sellerStatus: isSeller ? "pending" : null,
+              },
+            };
+          }
+
+          // Even for non-public flows, a seller account must never be
+          // created as implicitly approved.
+          if (data.role === "seller") {
+            return {
+              data: {
+                ...data,
+                sellerStatus:
+                  data.sellerStatus === "approved" ? "approved" : "pending",
+              },
+            };
           }
 
           return { data };
@@ -270,6 +331,7 @@ export const auth = betterAuth({
         async before(data) {
           const safe = { ...data };
           delete safe.role;
+          delete safe.sellerStatus;
           delete safe.premium;
           delete safe.plan;
           delete safe.subscriptionId;
@@ -284,17 +346,36 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      mapProfileToUser: () => ({ role: "customer" }),
+      mapProfileToUser: () => ({ role: "user", sellerStatus: null }),
     },
   },
 
-  plugins: [jwt()],
+  plugins: [
+    // Better Auth 1.7 JWT plugin signs EdDSA tokens by default and defaults
+    // iss/aud to BETTER_AUTH_URL. Keep the payload minimal and explicit;
+    // the Express backend verifies iss/aud/JWKS then re-reads the user from
+    // the database so stale role/sellerStatus claims can never authorize.
+    jwt({
+      jwt: {
+        definePayload: ({ user }) => ({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          sellerStatus: user.sellerStatus ?? null,
+        }),
+      },
+    }),
+  ],
 
   session: {
+    expiresIn: 60 * 60 * 24 * 7, // persistent session for 7 days
+    updateAge: 60 * 60 * 24,
+    // Cookie cache disabled on purpose: admin approval / role changes must
+    // be visible immediately on the next session/token read. The database
+    // session cookie still keeps users logged in across refreshes.
     cookieCache: {
-      enabled: true,
-      strategy: "jwt",
-      maxAge: 7 * 24 * 60 * 60, // 7 days
+      enabled: false,
     },
   },
 });

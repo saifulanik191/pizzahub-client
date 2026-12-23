@@ -4,7 +4,7 @@
 // SHARED DASHBOARD CHARTS (Recharts)
 // Doc: "Statistics cards, plus charts and graphs for quick data
 // visualization" — shob dashboard overview ei duto chart use kore:
-//   - StatusDonut  : status distribution (orders / menu items)
+//   - StatusDonut  : status distribution (orders / listings)
 //   - CountBars    : category-wise comparison
 // ============================================================
 
@@ -23,10 +23,10 @@ import {
 
 export const CHART_COLORS = {
   pending: "#F59E0B",
-  accepted: "#157F3D",
-  rejected: "#B92D24",
+  accepted: "#1D7A4C",
+  rejected: "#15493A",
   cancelled: "#94A3B8",
-  approved: "#157F3D",
+  approved: "#1D7A4C",
   inactive: "#94A3B8",
   admin: "#7C3AED",
   vendor: "#F59E0B",
@@ -34,18 +34,18 @@ export const CHART_COLORS = {
 };
 
 const colorFor = (name) =>
-  CHART_COLORS[String(name).toLowerCase()] || "#B92D24";
+  CHART_COLORS[String(name).toLowerCase()] || "#15493A";
 
 const cardTitle =
-  "text-sm font-bold uppercase tracking-wide text-[#77716C]";
-const emptyText = "text-sm text-[#A39A8F]";
+  "text-sm font-bold uppercase tracking-wide text-[#5C6B65]";
+const emptyText = "text-sm text-[#8A9691]";
 
 const tooltipStyle = {
   borderRadius: "12px",
-  border: "1px solid #E9DDCA",
+  border: "1px solid #E3DCD0",
   fontSize: "13px",
   fontWeight: 600,
-  color: "#242424",
+  color: "#14201C",
 };
 
 // ============ DONUT — status distribution ============
@@ -55,7 +55,7 @@ export function StatusDonut({ title, data = [], height = 230 }) {
   const visible = data.filter((row) => Number(row.value || 0) > 0);
 
   return (
-    <div className="rounded-2xl border border-[#E9DDCA] bg-white p-5">
+    <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
       <h3 className={cardTitle}>{title}</h3>
 
       {total === 0 ? (
@@ -100,7 +100,7 @@ export function StatusDonut({ title, data = [], height = 230 }) {
             {visible.map((row) => (
               <span
                 key={row.name}
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
               >
                 <span
                   className="h-2.5 w-2.5 rounded-full"
@@ -117,12 +117,12 @@ export function StatusDonut({ title, data = [], height = 230 }) {
 }
 
 // ============ BARS — count comparison ============
-// data: [{ name: "Vendors", value: 2 }, ...]
-export function CountBars({ title, data = [], height = 230, color = "#B92D24" }) {
+// data: [{ name: "Sellers", value: 2 }, ...]
+export function CountBars({ title, data = [], height = 230, color = "#15493A" }) {
   const total = data.reduce((sum, row) => sum + Number(row.value || 0), 0);
 
   return (
-    <div className="rounded-2xl border border-[#E9DDCA] bg-white p-5">
+    <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
       <h3 className={cardTitle}>{title}</h3>
 
       {total === 0 ? (
@@ -136,24 +136,24 @@ export function CountBars({ title, data = [], height = 230, color = "#B92D24" })
         <div style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 16, right: 8, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EDE3D9" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#EFEBE3" vertical={false} />
 
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 12, fontWeight: 700, fill: "#77716C" }}
+                tick={{ fontSize: 12, fontWeight: 700, fill: "#5C6B65" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E9DDCA" }}
+                axisLine={{ stroke: "#E3DCD0" }}
               />
 
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 12, fontWeight: 700, fill: "#A39A8F" }}
+                tick={{ fontSize: 12, fontWeight: 700, fill: "#8A9691" }}
                 tickLine={false}
                 axisLine={false}
               />
 
               <Tooltip
-                cursor={{ fill: "#FAF6EE" }}
+                cursor={{ fill: "#F7F4EE" }}
                 contentStyle={tooltipStyle}
               />
 

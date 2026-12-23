@@ -1,32 +1,29 @@
-"use client";
-
-// ============================================================
-// HOME PAGE — PizzaHub
-// Sections (doc):
-//   1. Banner (headline + description + CTA "Explore Pizza Menu")
-//   2. Pizza Categories (6 categories, dynamic links)
-//   3. Featured Menu Items (>= 6 approved items, dynamic)
-//   4. Promo band (See All Menu)
-//   5. Why Choose PizzaHub? (required extra section)
-//   6. Customer Testimonials (second extra section)
-// Framer Motion animations: components/home/* er Reveal wrapper.
-// ============================================================
-
 import Banner from "./components/home/Banner";
 import CategoryCards from "./components/home/CategoryCard";
-import FavoritePizzas from "./components/home/FavoritePizzas";
-import MenuCard from "./components/home/MenuCard";
+import FeaturedListings from "./components/home/FeaturedListings";
+import SellerCta from "./components/home/SellerCta";
 import WhyChoose from "./components/home/WhyChoose";
 import Testimonials from "./components/home/Testimonials";
 
+// ============================================================
+// HOME PAGE — BECHAKENA.COM
+// Sections:
+//   1. Hero Banner (marketplace message + product collage)
+//   2. Popular Categories (shared marketplace categories)
+//   3. Recent Listings (existing public /menu-items data)
+//   4. Seller CTA band (how selling works)
+//   5. Why BechaKena.com (trust reasons)
+//   6. Community Testimonials
+// ============================================================
+
 const HomePage = () => {
   return (
-    <div id="home" className="min-h-screen bg-white text-slate-800 antialiased">
+    <div id="home" className="min-h-screen bg-paper text-ink">
       <main>
         <Banner />
         <CategoryCards />
-        <FavoritePizzas />
-        <MenuCard />
+        <FeaturedListings />
+        <SellerCta />
         <WhyChoose />
         <Testimonials />
       </main>

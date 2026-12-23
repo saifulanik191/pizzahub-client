@@ -1,6 +1,8 @@
 BETTER_AUTH_URL=
 BETTER_AUTH_SECRET=
 MONGODB_URI=
+# Optional: database name (defaults to "bechakena")
+MONGODB_DB_NAME=
 NEXT_PUBLIC_SERVER_URL=
 IMGBB_API_KEY=
 

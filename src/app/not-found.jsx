@@ -1,88 +1,79 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Pizza } from "lucide-react";
+import { ArrowLeft, Search, Tag } from "lucide-react";
+
+import Logo from "./components/brand/Logo";
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-[75vh] items-center justify-center overflow-hidden bg-[#f5efe2] px-4 py-16 text-center text-[#242424]">
-      {/* ============ BACKGROUND DECORATION (hero-style doodle texture) ============ */}
+    <main className="relative isolate flex min-h-[75vh] items-center justify-center overflow-hidden bg-paper px-4 py-16 text-center text-ink">
+      {/* Subtle dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.10]"
+        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse at 12% 30%, transparent 0 34px, #9b8d78 35px 37px, transparent 38px), radial-gradient(ellipse at 88% 72%, transparent 0 42px, #9b8d78 43px 45px, transparent 46px)",
-          backgroundSize: "190px 170px, 230px 210px",
+            "radial-gradient(circle at center, rgba(21,73,58,0.14) 1px, transparent 1.2px)",
+          backgroundSize: "24px 24px",
         }}
       />
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FFC107]/25 blur-[100px]" />
-
-        <div className="absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#B92D24]/15 blur-[100px]" />
-      </div>
-
-      {/* Subtle food accents, matching the hero banner */}
-      <span
-        className="pointer-events-none absolute left-8 top-8 hidden text-5xl opacity-70 md:block"
+      {/* Flat geometric accents */}
+      <div
         aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-brand-200/70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-accent-100/60"
+      />
+
+      {/* Marketplace accents */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-10 top-10 hidden h-12 w-12 rotate-[-10deg] items-center justify-center rounded-2xl border border-line bg-white text-brand-700 shadow-card md:flex"
       >
-        🍕
+        <Tag className="h-5 w-5" />
       </span>
       <span
-        className="pointer-events-none absolute bottom-6 right-10 hidden -rotate-12 text-5xl opacity-70 md:block"
         aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 right-12 hidden h-12 w-12 rotate-[8deg] items-center justify-center rounded-2xl border border-line bg-white text-accent-500 shadow-card md:flex"
       >
-        🌶️
+        <Search className="h-5 w-5" />
       </span>
 
       {/* ============ 404 CONTENT ============ */}
       <div className="relative z-10 flex flex-col items-center">
-        {/* PIZZAHUB LOGO (same lockup as the header) */}
-        <Link
-          href="/"
-          aria-label="PizzaHub Home"
-          className="flex items-center gap-2"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24] shadow-sm">
-            <Pizza className="h-6 w-6" strokeWidth={2.2} />
-          </span>
-          <span className="text-xl font-extrabold tracking-tight text-[#242424]">
-            Pizza<span className="text-[#B92D24]">Hub</span>
-          </span>
+        <Link href="/" aria-label="BechaKena.com — home" className="rounded-xl">
+          <Logo size="md" />
         </Link>
 
-        {/* BIG 404 */}
         <p
           aria-hidden="true"
-          className="mt-8 bg-gradient-to-r from-[#B92D24] via-[#f12f2b] to-[#FFC107] bg-clip-text text-[110px] font-black leading-none tracking-[-0.05em] text-transparent sm:text-[150px]"
+          className="mt-8 font-display text-[104px] font-extrabold leading-none tracking-[-0.06em] text-brand-700 sm:text-[140px]"
         >
-          404
+          4<span className="text-accent-400">0</span>4
         </p>
 
-        {/* HEADING (hero heading style) */}
-        <h1 className="mt-4 text-4xl font-black tracking-[-0.03em] text-[#242424] sm:text-5xl">
-          Page Not Found
+        <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+          This page has found a new home.
         </h1>
 
-        <span
-          aria-hidden="true"
-          className="mt-5 block h-[3px] w-16 rounded-full bg-gradient-to-r from-[#B92D24] via-[#B92D24] to-[#FFC107]"
-        />
-
-        <p className="mt-5 max-w-[440px] text-base leading-7 text-[#77716C]">
+        <p className="mt-4 max-w-[440px] text-base leading-7 text-muted">
           The page you&apos;re looking for doesn&apos;t exist or has been moved.
-          Let&apos;s get you back to a fresh, hot slice.
+          Let&apos;s get you back to something worth finding.
         </p>
 
-        {/* BACK HOME BUTTON (home page CTA style) */}
-        <Link
-          href="/"
-          className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#B92D24] px-8 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#98231D]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back Home
-        </Link>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/" className="btn btn-primary h-12 px-6">
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Back home
+          </Link>
+
+          <Link href="/menu" className="btn btn-secondary h-12 px-6">
+            Browse listings
+          </Link>
+        </div>
       </div>
     </main>
   );

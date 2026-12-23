@@ -3,17 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pizza, X, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, ShieldCheck, X } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 import { authClient } from "../lib/auth-client";
+import { getRoleHome } from "../lib/roles";
+import Logo from "../components/brand/Logo";
 
-const roleDashboard = (role) =>
-  role === "vendor"
-    ? "/dashboard/vendor"
-    : role === "admin"
-      ? "/dashboard/admin"
-      : "/dashboard/customer";
+const roleDashboard = (role) => getRoleHome(role);
 
 const LoginPage = () => {
   const router = useRouter();
@@ -46,7 +43,7 @@ const LoginPage = () => {
         return;
       }
 
-      console.log("PizzaHub Login Successful:", data);
+      console.log("BechaKena.com Login Successful:", data);
 
       router.replace(roleDashboard(data?.user?.role));
       router.refresh();
@@ -71,7 +68,9 @@ const LoginPage = () => {
       });
 
       if (error) {
-        setErrorMessage(error.message || "Google sign-in failed. Please try again.");
+        setErrorMessage(
+          error.message || "Google sign-in failed. Please try again.",
+        );
       }
     } catch (error) {
       console.error("Google Login Error:", error);
@@ -82,84 +81,65 @@ const LoginPage = () => {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5efe2] px-4 py-10 text-[#242424]">
-      {/* ============ BACKGROUND DECORATION (hero-style doodle texture) ============ */}
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-paper px-4 py-10 text-ink">
+      {/* Subtle dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.10]"
+        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse at 12% 30%, transparent 0 34px, #9b8d78 35px 37px, transparent 38px), radial-gradient(ellipse at 88% 72%, transparent 0 42px, #9b8d78 43px 45px, transparent 46px)",
-          backgroundSize: "190px 170px, 230px 210px",
+            "radial-gradient(circle at center, rgba(21,73,58,0.14) 1px, transparent 1.2px)",
+          backgroundSize: "24px 24px",
         }}
       />
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FFC107]/25 blur-[100px]" />
-
-        <div className="absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#B92D24]/15 blur-[100px]" />
-      </div>
-
-      {/* Subtle food accents, matching the hero banner */}
-      <span
-        className="pointer-events-none absolute left-8 top-8 hidden text-5xl opacity-70 md:block"
+      {/* Flat geometric accents */}
+      <div
         aria-hidden="true"
-      >
-        🍕
-      </span>
-      <span
-        className="pointer-events-none absolute bottom-6 right-10 hidden -rotate-12 text-5xl opacity-70 md:block"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-brand-200/70"
+      />
+      <div
         aria-hidden="true"
-      >
-        🌶️
-      </span>
+        className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-accent-100/60"
+      />
 
       {/* ============ LOGIN CARD ============ */}
-      <div className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-3xl border border-[#E9DDCA] bg-white shadow-[0_24px_60px_rgba(36,36,36,0.12)]">
-        {/* Red-to-yellow accent strip, echoing the footer/heading bars */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#B92D24] via-[#f12f2b] to-[#FFC107]" />
+      <div className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-3xl border border-line bg-white shadow-lift">
+        {/* Brand accent strip */}
+        <div className="h-1.5 w-full bg-brand-700" />
 
         <div className="px-6 py-7 sm:px-8 sm:py-8">
           {/* ============ TOP BAR ============ */}
-          <div className="mb-6 flex items-center justify-between">
-            {/* PIZZAHUB LOGO (same lockup as the header) */}
+          <div className="mb-7 flex items-center justify-between">
             <Link
               href="/"
-              aria-label="PizzaHub Home"
-              className="flex items-center gap-2"
+              aria-label="BechaKena.com — home"
+              className="rounded-xl"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24] shadow-sm">
-                <Pizza className="h-6 w-6" strokeWidth={2.2} />
-              </span>
-              <span className="text-xl font-extrabold tracking-tight text-[#242424]">
-                Pizza<span className="text-[#B92D24]">Hub</span>
-              </span>
+              <Logo size="sm" />
             </Link>
 
-            {/* CLOSE BUTTON */}
             <Link
               href="/"
               aria-label="Close login"
-              className="rounded-full p-2 text-[#77716C] transition hover:bg-[#FCE8E5] hover:text-[#B92D24]"
+              className="rounded-full p-2 text-muted transition hover:bg-paper-deep hover:text-brand-700"
             >
-              <X className="h-5 w-5" />
+              <X aria-hidden="true" className="h-5 w-5" />
             </Link>
           </div>
 
           {/* ============ HEADING ============ */}
           <div className="mb-7">
-            <h1 className="text-[30px] font-black leading-tight tracking-[-0.03em] text-[#242424] sm:text-[34px]">
-              Welcome back!
+            <p className="eyebrow">Welcome back</p>
+
+            <h1 className="mt-3 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-ink sm:text-[34px]">
+              Sign in to your account
             </h1>
 
-            <p className="mt-2 text-sm leading-6 text-[#77716C]">
-              Sign in to continue your delicious journey with PizzaHub.
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Pick up where you left off — your orders, saved finds and
+              listings are waiting.
             </p>
-
-            <span
-              aria-hidden="true"
-              className="mt-4 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#B92D24] via-[#B92D24] to-[#FFC107]"
-            />
           </div>
 
           {/* ============ LOGIN FORM ============ */}
@@ -168,7 +148,7 @@ const LoginPage = () => {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Email address
               </label>
@@ -180,7 +160,7 @@ const LoginPage = () => {
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
-                className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                className="field"
               />
             </div>
 
@@ -188,7 +168,7 @@ const LoginPage = () => {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Password
               </label>
@@ -201,19 +181,19 @@ const LoginPage = () => {
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   required
-                  className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 pr-11 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                  className="field pr-11"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77716C] transition hover:text-[#B92D24]"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-brand-700"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff aria-hidden="true" className="h-4 w-4" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye aria-hidden="true" className="h-4 w-4" />
                   )}
                 </button>
               </div>
@@ -223,24 +203,24 @@ const LoginPage = () => {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl border border-[#F3C7C3] bg-[#FCE8E5] px-3 py-2.5 text-xs font-medium leading-5 text-[#B92D24]"
+                className="rounded-2xl border border-red-200 bg-danger-soft px-4 py-2.5 text-xs font-medium leading-5 text-danger"
               >
                 {errorMessage}
               </div>
             )}
 
-            {/* LOGIN BUTTON (header Sign Up pill) */}
+            {/* LOGIN BUTTON */}
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#B92D24] text-sm font-bold text-white shadow-sm transition duration-200 hover:bg-[#98231D] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-primary h-12 w-full text-sm"
             >
               {loading ? (
                 "Signing you in..."
               ) : (
                 <>
                   Sign in to your account
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </>
               )}
             </button>
@@ -248,32 +228,37 @@ const LoginPage = () => {
 
           {/* ============ GOOGLE LOGIN ============ */}
           <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-[#EDE3D9]" />
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#96877B]">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">
               or
             </span>
-            <span className="h-px flex-1 bg-[#EDE3D9]" />
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           <button
             type="button"
             onClick={handleGoogleLogin}
             disabled={googleLoading || loading}
-            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCCDB8] bg-white text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:bg-[#FFFAF5] disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-secondary h-12 w-full text-sm"
           >
-            <FcGoogle className="h-5 w-5" />
+            <FcGoogle aria-hidden="true" className="h-5 w-5" />
             {googleLoading ? "Redirecting to Google..." : "Continue with Google"}
           </button>
 
           {/* ============ SIGNUP LINK ============ */}
-          <p className="mt-6 text-center text-[12px] text-[#77716C]">
-            New to PizzaHub?{" "}
+          <p className="mt-6 text-center text-[13px] text-muted">
+            New to BechaKena.com?{" "}
             <Link
               href="/signup"
-              className="font-bold text-[#B92D24] transition hover:text-[#98231D]"
+              className="font-bold text-brand-700 transition hover:text-brand-900"
             >
               Create an account
             </Link>
+          </p>
+
+          <p className="mt-5 flex items-center justify-center gap-1.5 border-t border-line-soft pt-4 text-[11px] font-semibold text-subtle">
+            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-brand-600" />
+            Secure sign-in · Your details stay private
           </p>
         </div>
       </div>

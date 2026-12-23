@@ -4,18 +4,19 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Pizza,
-  X,
   ArrowRight,
   Eye,
   EyeOff,
-  Upload,
   ImagePlus,
   LoaderCircle,
+  ShieldCheck,
+  Upload,
+  X,
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 import { authClient } from "../lib/auth-client";
+import Logo from "../components/brand/Logo";
 
 const SignUpPage = () => {
   const router = useRouter();
@@ -69,9 +70,12 @@ const SignUpPage = () => {
     const name = form.name.value.trim();
     const email = form.email.value.trim();
     const password = form.password.value;
-    const role = form.role.value;
 
-    // Password validation
+    // Buy => role "user"; Sell => role "seller" (+ sellerStatus pending
+    // enforced server-side). Never send an admin/arbitrary role.
+    const selectedRole = form.role.value === "seller" ? "seller" : "user";
+
+    // Password validation (mirrors server policy)
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z]).{6,128}$/;
 
     if (!passwordRegex.test(password)) {
@@ -113,16 +117,26 @@ const SignUpPage = () => {
         name,
         email,
         password,
-        role,
+        role: selectedRole,
         image: uploadedImageUrl || undefined,
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        const errorCode = error.code || "";
+        if (
+          errorCode === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" ||
+          errorCode === "USER_ALREADY_EXISTS"
+        ) {
+          setErrorMessage(
+            "An account with this email already exists. Please sign in instead.",
+          );
+        } else {
+          setErrorMessage(error.message || "Could not create your account.");
+        }
         return;
       }
 
-      console.log("PizzaHub Signup Successful:", data);
+      console.log("BechaKena.com Signup Successful:", data);
 
       router.replace("/login");
       router.refresh();
@@ -147,7 +161,9 @@ const SignUpPage = () => {
       });
 
       if (error) {
-        setErrorMessage(error.message || "Google sign-up failed. Please try again.");
+        setErrorMessage(
+          error.message || "Google sign-up failed. Please try again.",
+        );
       }
     } catch (error) {
       console.error("Google Signup Error:", error);
@@ -158,84 +174,65 @@ const SignUpPage = () => {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5efe2] px-4 py-10 text-[#242424]">
-      {/* ============ BACKGROUND DECORATION ============ */}
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-paper px-4 py-10 text-ink">
+      {/* Subtle dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.10]"
+        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse at 12% 30%, transparent 0 34px, #9b8d78 35px 37px, transparent 38px), radial-gradient(ellipse at 88% 72%, transparent 0 42px, #9b8d78 43px 45px, transparent 46px)",
-          backgroundSize: "190px 170px, 230px 210px",
+            "radial-gradient(circle at center, rgba(21,73,58,0.14) 1px, transparent 1.2px)",
+          backgroundSize: "24px 24px",
         }}
       />
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FFC107]/25 blur-[100px]" />
-
-        <div className="absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#B92D24]/15 blur-[100px]" />
-      </div>
-
-      {/* FOOD ACCENTS */}
-      <span
-        className="pointer-events-none absolute left-8 top-8 hidden text-5xl opacity-70 md:block"
+      {/* Flat geometric accents */}
+      <div
         aria-hidden="true"
-      >
-        🍕
-      </span>
-
-      <span
-        className="pointer-events-none absolute bottom-6 right-10 hidden -rotate-12 text-5xl opacity-70 md:block"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-brand-200/70"
+      />
+      <div
         aria-hidden="true"
-      >
-        🌶️
-      </span>
+        className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-accent-100/60"
+      />
 
       {/* ============ SIGNUP CARD ============ */}
-      <div className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-3xl border border-[#E9DDCA] bg-white shadow-[0_24px_60px_rgba(36,36,36,0.12)]">
-        {/* ACCENT STRIP */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#B92D24] via-[#f12f2b] to-[#FFC107]" />
+      <div className="relative z-10 w-full max-w-[500px] overflow-hidden rounded-3xl border border-line bg-white shadow-lift">
+        {/* Brand accent strip */}
+        <div className="h-1.5 w-full bg-brand-700" />
 
         <div className="px-6 py-7 sm:px-8 sm:py-8">
           {/* ============ TOP BAR ============ */}
           <div className="mb-6 flex items-center justify-between">
             <Link
               href="/"
-              aria-label="PizzaHub Home"
-              className="flex items-center gap-2"
+              aria-label="BechaKena.com — home"
+              className="rounded-xl"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24] shadow-sm">
-                <Pizza className="h-6 w-6" strokeWidth={2.2} />
-              </span>
-
-              <span className="text-xl font-extrabold tracking-tight text-[#242424]">
-                Pizza<span className="text-[#B92D24]">Hub</span>
-              </span>
+              <Logo size="sm" />
             </Link>
 
             <Link
               href="/"
               aria-label="Close signup"
-              className="rounded-full p-2 text-[#77716C] transition hover:bg-[#FCE8E5] hover:text-[#B92D24]"
+              className="rounded-full p-2 text-muted transition hover:bg-paper-deep hover:text-brand-700"
             >
-              <X className="h-5 w-5" />
+              <X aria-hidden="true" className="h-5 w-5" />
             </Link>
           </div>
 
           {/* ============ HEADING ============ */}
           <div className="mb-6">
-            <h1 className="text-[30px] font-black leading-tight tracking-[-0.03em] text-[#242424] sm:text-[34px]">
-              Let’s make it official
+            <p className="eyebrow">Join the community</p>
+
+            <h1 className="mt-3 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-ink sm:text-[34px]">
+              Create your account
             </h1>
 
-            <p className="mt-2 text-sm leading-6 text-[#77716C]">
-              Join PizzaHub and discover your favorite pizza.
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Buy smart, sell easy, love it twice — join BechaKena.com in under a
+              minute.
             </p>
-
-            <span
-              aria-hidden="true"
-              className="mt-4 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#B92D24] via-[#B92D24] to-[#FFC107]"
-            />
           </div>
 
           {/* ============ SIGNUP FORM ============ */}
@@ -244,7 +241,7 @@ const SignUpPage = () => {
             <div>
               <label
                 htmlFor="name"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Full name
               </label>
@@ -256,7 +253,7 @@ const SignUpPage = () => {
                 placeholder="Your name"
                 required
                 autoComplete="name"
-                className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                className="field"
               />
             </div>
 
@@ -264,7 +261,7 @@ const SignUpPage = () => {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Email address
               </label>
@@ -276,7 +273,7 @@ const SignUpPage = () => {
                 placeholder="you@example.com"
                 required
                 autoComplete="email"
-                className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                className="field"
               />
             </div>
 
@@ -284,25 +281,26 @@ const SignUpPage = () => {
             <div>
               <label
                 htmlFor="profileImage"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Profile picture
-                <span className="ml-1 font-normal normal-case text-[#96877B]">
+                <span className="ml-1 font-semibold normal-case tracking-normal text-subtle">
                   (Optional)
                 </span>
               </label>
 
-              <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#DCCDB8] bg-[#FFFAF5] p-3">
+              <div className="flex items-center gap-4 rounded-2xl border border-dashed border-line bg-paper/60 p-3">
                 {/* IMAGE PREVIEW */}
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E9DDCA] bg-white">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white">
                   {imagePreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={imagePreview}
                       alt="Profile Preview"
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <ImagePlus className="h-7 w-7 text-[#B9A99A]" />
+                    <ImagePlus aria-hidden="true" className="h-6 w-6 text-subtle" />
                   )}
                 </div>
 
@@ -310,9 +308,9 @@ const SignUpPage = () => {
                 <div className="min-w-0 flex-1">
                   <label
                     htmlFor="profileImage"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#FFF0E7] px-3 py-2 text-xs font-bold text-[#B92D24] transition hover:bg-[#FCE2D5]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-50 px-3.5 py-2 text-xs font-bold text-brand-800 ring-1 ring-brand-100 transition hover:bg-brand-100"
                   >
-                    <Upload className="h-4 w-4" />
+                    <Upload aria-hidden="true" className="h-4 w-4" />
 
                     {imageFile ? "Change image" : "Upload image"}
                   </label>
@@ -325,7 +323,7 @@ const SignUpPage = () => {
                     className="hidden"
                   />
 
-                  <p className="mt-2 truncate text-[11px] text-[#96877B]">
+                  <p className="mt-2 truncate text-[11px] text-subtle">
                     {imageFile ? imageFile.name : "JPG, PNG or WEBP (Max 5MB)"}
                   </p>
                 </div>
@@ -336,7 +334,7 @@ const SignUpPage = () => {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
                 Password
               </label>
@@ -351,19 +349,19 @@ const SignUpPage = () => {
                   maxLength={128}
                   required
                   autoComplete="new-password"
-                  className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 pr-11 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                  className="field pr-11"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77716C] transition hover:text-[#B92D24]"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted transition hover:text-brand-700"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff aria-hidden="true" className="h-4 w-4" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye aria-hidden="true" className="h-4 w-4" />
                   )}
                 </button>
               </div>
@@ -373,29 +371,33 @@ const SignUpPage = () => {
             <div>
               <label
                 htmlFor="role"
-                className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
               >
-                I&apos;m here as
+                I want to
               </label>
 
               <select
                 id="role"
                 name="role"
-                defaultValue="customer"
+                defaultValue="user"
                 required
-                className="h-12 w-full cursor-pointer rounded-xl border border-[#E9DDCA] bg-white px-4 text-sm font-medium text-[#242424] outline-none transition focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+                className="field cursor-pointer font-semibold"
               >
-                <option value="customer">A pizza lover (Customer)</option>
+                <option value="user">Buy — looking for good finds</option>
 
-                <option value="vendor">A restaurant owner (Vendor)</option>
+                <option value="seller">Sell — listing items to sell</option>
               </select>
+
+              <p className="mt-1.5 text-[11px] leading-5 text-subtle">
+                Seller accounts are reviewed before listings go live.
+              </p>
             </div>
 
             {/* ERROR MESSAGE */}
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl border border-[#F3C7C3] bg-[#FCE8E5] px-3 py-2.5 text-xs font-medium leading-5 text-[#B92D24]"
+                className="rounded-2xl border border-red-200 bg-danger-soft px-4 py-2.5 text-xs font-medium leading-5 text-danger"
               >
                 {errorMessage}
               </div>
@@ -405,11 +407,11 @@ const SignUpPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#B92D24] text-sm font-bold text-white shadow-sm transition duration-200 hover:bg-[#98231D] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-primary h-12 w-full text-sm"
             >
               {loading ? (
                 <>
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                  <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
                   {imageFile
                     ? "Uploading image & creating account..."
                     : "Creating your account..."}
@@ -417,7 +419,7 @@ const SignUpPage = () => {
               ) : (
                 <>
                   Create my account
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </>
               )}
             </button>
@@ -425,37 +427,41 @@ const SignUpPage = () => {
 
           {/* ============ GOOGLE SIGN UP ============ */}
           <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-[#EDE3D9]" />
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#96877B]">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">
               or
             </span>
-            <span className="h-px flex-1 bg-[#EDE3D9]" />
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           <button
             type="button"
             onClick={handleGoogleSignUp}
             disabled={googleLoading || loading}
-            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[#DCCDB8] bg-white text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:bg-[#FFFAF5] disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-secondary h-12 w-full text-sm"
           >
-            <FcGoogle className="h-5 w-5" />
+            <FcGoogle aria-hidden="true" className="h-5 w-5" />
             {googleLoading ? "Redirecting to Google..." : "Continue with Google"}
           </button>
 
           {/* ============ LOGIN LINK ============ */}
-          <p className="mt-5 text-center text-[12px] text-[#77716C]">
-            Already one of us?{" "}
+          <p className="mt-5 text-center text-[13px] text-muted">
+            Already have an account?{" "}
             <Link
               href="/login"
-              className="font-bold text-[#B92D24] transition hover:text-[#98231D]"
+              className="font-bold text-brand-700 transition hover:text-brand-900"
             >
               Sign in
             </Link>
           </p>
 
           {/* ============ ADMIN NOTICE ============ */}
-          <p className="mt-5 text-center text-[11px] leading-5 text-[#96877B]">
-            Admin access is reserved; it can&apos;t be created through public
+          <p className="mt-4 flex items-start justify-center gap-1.5 border-t border-line-soft pt-4 text-center text-[11px] leading-5 text-subtle">
+            <ShieldCheck
+              aria-hidden="true"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
+            />
+            Admin access is reserved and can&apos;t be created through public
             registration.
           </p>
         </div>

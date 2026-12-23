@@ -1,19 +1,19 @@
 "use client";
 
 // ============================================================
-// PAGE: /dashboard/vendor/menu-items  (sidebar e "My Menu Items")
-// Vendor er nijer shob item list + approval status badge.
+// PAGE: /dashboard/vendor/menu-items  (sidebar: "My Listings")
+// Seller's own listing list + approval status badge.
 //
-// Actions (doc onujayi):
+// Actions:
 //   - View details (public /menu/[id] link)
 //   - Update -> inline edit form -> PUT /menu-items/:id
 //   - Manage availability -> approved <-> inactive toggle (PUT status)
 //   - Delete -> two-step inline confirm (browser confirm NA — toast use)
 //
-// APPROVAL WORKFLOW: notun item server e "pending" hoy, admin Manage
-// Menu Items theke approve/reject kore. Rejected/pending item public
-// menu e dekhay NA. Vendor nijer approved item "inactive" (paused)
-// korte parbe — seta availability manage.
+// APPROVAL WORKFLOW: new items are saved as "pending" on the server and
+// an admin approves/rejects them from Manage Listings. Rejected/pending
+// items are hidden from public Browse Listings. Sellers can pause an
+// approved listing as "inactive".
 // ============================================================
 
 import React, { useEffect, useState } from "react";
@@ -24,7 +24,7 @@ import {
   Trash2,
   Loader2,
   AlertCircle,
-  Pizza,
+  Tag,
   MapPin,
   Settings,
   Pencil,
@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/app/lib/auth-client";
+import { MARKETPLACE_CATEGORIES } from "@/app/lib/categories";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -48,14 +49,7 @@ const STATUS_STYLES = {
   inactive: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
-const CATEGORIES = [
-  "Classic Pizzas",
-  "Vegetarian Pizzas",
-  "Meat Lovers",
-  "Specialty / Gourmet Pizzas",
-  "Sides & Appetizers",
-  "Beverages & Desserts",
-];
+const CATEGORIES = MARKETPLACE_CATEGORIES.map((c) => c.title);
 
 const MyMenuItemsPage = () => {
   const { data: session, isPending } = authClient.useSession();
@@ -111,7 +105,7 @@ const MyMenuItemsPage = () => {
 
         if (err instanceof TypeError || String(err.message).includes("fetch")) {
           setError(
-            "Can't reach the server — run 'node index.js' in pizzahub-server.",
+            "Can't reach the server — run 'node index.js' in bechakena-server.",
           );
         } else {
           setError(err.message);
@@ -140,7 +134,7 @@ const MyMenuItemsPage = () => {
   // Helper: server fetch err message
   const humanError = (err, fallback) => {
     if (err instanceof TypeError || String(err.message).includes("fetch")) {
-      return "Can't reach the server — run 'node index.js' in pizzahub-server.";
+      return "Can't reach the server — run 'node index.js' in bechakena-server.";
     }
     return err.message || fallback;
   };
@@ -209,7 +203,7 @@ const MyMenuItemsPage = () => {
 
       toast.success(
         next === "inactive"
-          ? `"${item.name}" paused — customers can't order it now.`
+          ? `"${item.name}" paused — buyers can't order it right now.`
           : `"${item.name}" is live again!`,
         { id: toastId },
       );
@@ -313,15 +307,15 @@ const MyMenuItemsPage = () => {
       {/* ============ PAGE HEADER ============ */}
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B92D24]">
-            Your Pizzeria
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#15493A]">
+            Seller Hub
           </p>
 
-          <h1 className="mt-3 font-serif text-4xl font-bold text-[#242424] sm:text-5xl">
-            My Menu Items
+          <h1 className="mt-3 font-serif text-4xl font-bold text-[#14201C] sm:text-5xl">
+            My Listings
           </h1>
 
-          <p className="mt-2 text-[#77716C]">
+          <p className="mt-2 text-[#5C6B65]">
             Update, pause, or remove your items. New submissions need admin
             approval first.
           </p>
@@ -329,43 +323,43 @@ const MyMenuItemsPage = () => {
 
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E9DDCA] bg-white px-5 py-3 text-sm font-bold text-[#242424] shadow-sm transition hover:border-[#B92D24] hover:text-[#B92D24]"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E3DCD0] bg-white px-5 py-3 text-sm font-bold text-[#14201C] shadow-sm transition hover:border-[#15493A] hover:text-[#15493A]"
         >
           <Settings className="h-4 w-4" />
           Edit profile
         </Link>
       </div>
 
-      {/* ============ YOUR MENU CARD ============ */}
-      <div className="rounded-2xl border border-[#E9DDCA] bg-white p-6 shadow-sm sm:p-8">
+      {/* ============ YOUR LISTINGS CARD ============ */}
+      <div className="rounded-2xl border border-[#E3DCD0] bg-white p-6 shadow-sm sm:p-8">
         {/* Card header: title + Add item button */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-[#242424]">
-              Your menu
+            <h2 className="font-serif text-2xl font-bold text-[#14201C]">
+              Your listings
             </h2>
 
-            <p className="mt-1 text-sm text-[#77716C]">
-              Approved items appear in Browse Menu.
+            <p className="mt-1 text-sm text-[#5C6B65]">
+              Approved listings appear in Browse Listings.
             </p>
           </div>
 
           <Link
             href="/dashboard/vendor/add-menu-item"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#B92D24] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#98231D]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#15493A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#103A2F]"
           >
             <Plus className="h-4 w-4" />
             Add item
           </Link>
         </div>
 
-        <div className="mt-6 border-t border-[#EDE3D9]" />
+        <div className="mt-6 border-t border-[#EFEBE3]" />
 
         {/* ============ LOADING STATE ============ */}
         {loading && (
           <div className="flex flex-col items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-[#B92D24]" />
-            <p className="mt-3 text-sm text-[#77716C]">Loading your items...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#15493A]" />
+            <p className="mt-3 text-sm text-[#5C6B65]">Loading your items...</p>
           </div>
         )}
 
@@ -376,15 +370,15 @@ const MyMenuItemsPage = () => {
               <AlertCircle className="h-7 w-7" />
             </span>
 
-            <h3 className="mt-4 font-bold text-[#242424]">
+            <h3 className="mt-4 font-bold text-[#14201C]">
               We couldn&apos;t load your items
             </h3>
 
-            <p className="mt-2 max-w-sm text-sm text-[#77716C]">{error}</p>
+            <p className="mt-2 max-w-sm text-sm text-[#5C6B65]">{error}</p>
 
             <button
               onClick={() => window.location.reload()}
-              className="mt-5 rounded-lg bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+              className="mt-5 rounded-lg bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
             >
               Reload
             </button>
@@ -394,22 +388,22 @@ const MyMenuItemsPage = () => {
         {/* ============ EMPTY STATE ============ */}
         {!loading && !error && items.length === 0 && (
           <div className="flex flex-col items-center py-14 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#FCE8E5] text-[#B92D24]">
-              <Pizza className="h-7 w-7" />
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#EEF5F2] text-[#15493A]">
+              <Tag className="h-7 w-7" />
             </span>
 
-            <h3 className="mt-4 font-bold text-[#242424]">
-              You haven&apos;t added any items yet
+            <h3 className="mt-4 font-bold text-[#14201C]">
+              You haven&apos;t added any listings yet
             </h3>
 
-            <p className="mt-2 max-w-sm text-sm text-[#77716C]">
-              Add your first pizza — it goes to admin review, then appears in
-              Browse Menu.
+            <p className="mt-2 max-w-sm text-sm text-[#5C6B65]">
+              Add your first listing — it goes to admin review, then appears in
+              Browse Listings.
             </p>
 
             <Link
               href="/dashboard/vendor/add-menu-item"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
             >
               <Plus className="h-4 w-4" />
               Add first item
@@ -419,7 +413,7 @@ const MyMenuItemsPage = () => {
 
         {/* ============ ITEM LIST ============ */}
         {!loading && !error && items.length > 0 && (
-          <ul className="divide-y divide-[#EDE3D9]">
+          <ul className="divide-y divide-[#EFEBE3]">
             {items.map((item) => {
               const status = (item.status || "approved").toLowerCase();
               const badgeStyle = STATUS_STYLES[status] || STATUS_STYLES.approved;
@@ -432,7 +426,7 @@ const MyMenuItemsPage = () => {
                   {/* ============ ROW (view mode) ============ */}
                   <div className="flex flex-wrap items-center gap-4">
                     {/* Thumbnail */}
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#FAF6EE]">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F7F4EE]">
                       {item.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -442,7 +436,7 @@ const MyMenuItemsPage = () => {
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center">
-                          <Pizza className="h-6 w-6 text-[#B92D24]/50" />
+                          <Tag className="h-6 w-6 text-[#15493A]/50" />
                         </div>
                       )}
                     </div>
@@ -450,16 +444,16 @@ const MyMenuItemsPage = () => {
                     {/* Name + price + meta */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <h3 className="truncate font-bold text-[#242424]">
+                        <h3 className="truncate font-bold text-[#14201C]">
                           {item.name}
                         </h3>
 
-                        <span className="text-sm font-semibold text-[#77716C]">
+                        <span className="text-sm font-semibold text-[#5C6B65]">
                           ${Number(item.price || 0).toFixed(2)}
                         </span>
                       </div>
 
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#A39A8F]">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8A9691]">
                         <span>{item.category || "Others"}</span>
                         {item.location && (
                           <span className="flex items-center gap-1">
@@ -481,7 +475,7 @@ const MyMenuItemsPage = () => {
                       {/* View (public details) */}
                       <Link
                         href={`/menu/${item._id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDCA] bg-white px-3.5 py-2 text-xs font-bold text-[#77716C] transition hover:border-[#242424] hover:text-[#242424]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:border-[#14201C] hover:text-[#14201C]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         View
@@ -491,7 +485,7 @@ const MyMenuItemsPage = () => {
                       {!isEditing && (
                         <button
                           onClick={() => openEdit(item)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDCA] bg-white px-3.5 py-2 text-xs font-bold text-[#77716C] transition hover:border-[#B92D24] hover:text-[#B92D24]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:border-[#15493A] hover:text-[#15493A]"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -503,7 +497,7 @@ const MyMenuItemsPage = () => {
                         <button
                           onClick={() => handleToggleAvailability(item)}
                           disabled={busyToggling}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDCA] bg-white px-3.5 py-2 text-xs font-bold text-[#77716C] transition hover:border-[#242424] hover:text-[#242424] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:border-[#14201C] hover:text-[#14201C] disabled:opacity-50"
                         >
                           {busyToggling ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -522,7 +516,7 @@ const MyMenuItemsPage = () => {
                           <button
                             onClick={() => handleDelete(item)}
                             disabled={deletingId === item._id}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B92D24] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#98231D] disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#15493A] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-50"
                           >
                             {deletingId === item._id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -534,7 +528,7 @@ const MyMenuItemsPage = () => {
 
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDCA] bg-white px-3.5 py-2 text-xs font-bold text-[#77716C] transition hover:text-[#242424]"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:text-[#14201C]"
                           >
                             <X className="h-3.5 w-3.5" />
                             Cancel
@@ -544,7 +538,7 @@ const MyMenuItemsPage = () => {
                         <button
                           onClick={() => setConfirmDeleteId(item._id)}
                           disabled={deletingId === item._id}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDCA] bg-white px-3.5 py-2 text-xs font-bold text-[#77716C] transition hover:border-rose-300 hover:text-rose-600 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:border-rose-300 hover:text-rose-600 disabled:opacity-50"
                         >
                           {deletingId === item._id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -559,13 +553,13 @@ const MyMenuItemsPage = () => {
 
                   {/* ============ INLINE EDIT FORM ============ */}
                   {isEditing && (
-                    <div className="mt-4 rounded-xl border border-[#E9DDCA] bg-[#FAF6EE] p-4 sm:p-5">
+                    <div className="mt-4 rounded-xl border border-[#E3DCD0] bg-[#F7F4EE] p-4 sm:p-5">
                       <div className="grid gap-4 sm:grid-cols-2">
                         {/* Name */}
                         <div>
                           <label
                             htmlFor={`edit-name-${item._id}`}
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
                           >
                             Item name *
                           </label>
@@ -577,7 +571,7 @@ const MyMenuItemsPage = () => {
                               handleEditChange("name", e.target.value)
                             }
                             maxLength={80}
-                            className="h-11 w-full rounded-lg border border-[#E9DDCA] bg-white px-3 text-sm text-[#242424] outline-none transition focus:border-[#B92D24]"
+                            className="h-11 w-full rounded-lg border border-[#E3DCD0] bg-white px-3 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
                           />
                         </div>
 
@@ -585,7 +579,7 @@ const MyMenuItemsPage = () => {
                         <div>
                           <label
                             htmlFor={`edit-category-${item._id}`}
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
                           >
                             Category *
                           </label>
@@ -595,7 +589,7 @@ const MyMenuItemsPage = () => {
                             onChange={(e) =>
                               handleEditChange("category", e.target.value)
                             }
-                            className="h-11 w-full rounded-lg border border-[#E9DDCA] bg-white px-3 text-sm text-[#242424] outline-none transition focus:border-[#B92D24]"
+                            className="h-11 w-full rounded-lg border border-[#E3DCD0] bg-white px-3 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
                           >
                             <option value="">Choose category</option>
                             {CATEGORIES.map((cat) => (
@@ -610,7 +604,7 @@ const MyMenuItemsPage = () => {
                         <div>
                           <label
                             htmlFor={`edit-price-${item._id}`}
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
                           >
                             Price ($) *
                           </label>
@@ -623,7 +617,7 @@ const MyMenuItemsPage = () => {
                             onChange={(e) =>
                               handleEditChange("price", e.target.value)
                             }
-                            className="h-11 w-full rounded-lg border border-[#E9DDCA] bg-white px-3 text-sm text-[#242424] outline-none transition focus:border-[#B92D24]"
+                            className="h-11 w-full rounded-lg border border-[#E3DCD0] bg-white px-3 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
                           />
                         </div>
 
@@ -631,7 +625,7 @@ const MyMenuItemsPage = () => {
                         <div>
                           <label
                             htmlFor={`edit-location-${item._id}`}
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
                           >
                             Location (area / city)
                           </label>
@@ -644,7 +638,7 @@ const MyMenuItemsPage = () => {
                             }
                             maxLength={80}
                             placeholder="e.g. Dhanmondi, Dhaka"
-                            className="h-11 w-full rounded-lg border border-[#E9DDCA] bg-white px-3 text-sm text-[#242424] outline-none transition focus:border-[#B92D24]"
+                            className="h-11 w-full rounded-lg border border-[#E3DCD0] bg-white px-3 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
                           />
                         </div>
 
@@ -652,7 +646,7 @@ const MyMenuItemsPage = () => {
                         <div className="sm:col-span-2">
                           <label
                             htmlFor={`edit-desc-${item._id}`}
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#77716C]"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5C6B65]"
                           >
                             Description
                           </label>
@@ -664,7 +658,7 @@ const MyMenuItemsPage = () => {
                               handleEditChange("description", e.target.value)
                             }
                             maxLength={500}
-                            className="w-full rounded-lg border border-[#E9DDCA] bg-white px-3 py-2.5 text-sm text-[#242424] outline-none transition focus:border-[#B92D24]"
+                            className="w-full rounded-lg border border-[#E3DCD0] bg-white px-3 py-2.5 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
                           />
                         </div>
                       </div>
@@ -674,7 +668,7 @@ const MyMenuItemsPage = () => {
                         <button
                           onClick={() => handleSaveEdit(item)}
                           disabled={busySaving}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D] disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-50"
                         >
                           {busySaving ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -687,13 +681,13 @@ const MyMenuItemsPage = () => {
                         <button
                           onClick={closeEdit}
                           disabled={busySaving}
-                          className="inline-flex items-center gap-2 rounded-lg border border-[#E9DDCA] bg-white px-5 py-2.5 text-sm font-bold text-[#242424] transition hover:bg-[#FFF1E2] disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-lg border border-[#E3DCD0] bg-white px-5 py-2.5 text-sm font-bold text-[#14201C] transition hover:bg-[#F7F4EE] disabled:opacity-50"
                         >
                           <X className="h-4 w-4" />
                           Cancel
                         </button>
 
-                        <p className="text-xs text-[#96877B]">
+                        <p className="text-xs text-[#8A9691]">
                           Approval status doesn&apos;t change when you edit.
                         </p>
                       </div>
@@ -708,10 +702,10 @@ const MyMenuItemsPage = () => {
 
       {/* Total count */}
       {!loading && !error && items.length > 0 && (
-        <p className="mt-4 text-sm text-[#A39A8F]">
+        <p className="mt-4 text-sm text-[#8A9691]">
           Showing{" "}
-          <span className="font-bold text-[#242424]">{items.length}</span>{" "}
-          {items.length === 1 ? "item" : "items"} in your menu.
+          <span className="font-bold text-[#14201C]">{items.length}</span>{" "}
+          {items.length === 1 ? "item" : "items"} in your listings.
         </p>
       )}
     </div>

@@ -16,18 +16,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Architecture
 
-- Single Next.js 16 App Router app under `src/` (package name `a8-ts` is misleading — it's plain JS, no TypeScript). Path alias `@/*` → `src/*` (jsconfig.json).
-- This repo is the **frontend only**. CRUD calls hit a separate API server at `NEXT_PUBLIC_SERVER_URL` (fallback `http://localhost:8000`) with `Authorization: Bearer <jwt>`. Most pages throw during render if that server isn't running. Exception: `src/app/get-data/[id]/page.jsx` hardcodes `http://localhost:8000`, ignoring the env var.
+- Single Next.js 16 App Router app under `src/` (package name `bechakena-client`; plain JS, no TypeScript). Path alias `@/*` → `src/*` (jsconfig.json).
+- This repo is the **frontend only**. CRUD calls hit a separate API server at `NEXT_PUBLIC_SERVER_URL` (fallback `http://localhost:8000`) with `Authorization: Bearer <jwt>`. Most pages show an error state if that server isn't running.
 - Auth is **better-auth** (MongoDB adapter + JWT plugin):
-  - server config: `src/app/lib/auth.js` (constructs `MongoClient` at import time — app crashes without `MONGODB_URI`)
+  - server config: `src/app/lib/auth.js` (lazy MongoDB connection, cached on `globalThis.__bechakenaMongoState`; DB name from `MONGODB_DB_NAME`, default `bechakena`)
   - client: `src/app/lib/auth-client.js`; handlers: `src/app/api/auth/[...all]/route.js`
   - fetch tokens with `getTokenFromServer()` where needed; pass as a Bearer header.
+- Canonical roles are `user` (buyer), `seller`, `admin` with shared helpers in `src/app/lib/roles.js`. Legacy `customer`/`vendor` values are normalized in code; seller approval state lives in `user.sellerStatus`.
 - Route protection lives in `src/proxy.js` (Next 16's middleware-style `proxy()` + `config.matcher`), redirecting unauthenticated users to `/login` for `/dashboard/*` and `/menu/:id`. New protected routes must be added to that matcher.
+- Legacy URL names are intentionally kept: `/menu` + `/menu/[id]` for Browse Listings/details, `/dashboard/customer` for buyers, `/dashboard/vendor` for sellers.
 
 ## Environment
 
-- Copy `env-example` → `.env`: `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `NEXT_PUBLIC_SERVER_URL`.
-- `env-example` is incomplete: `src/app/lib/auth.js` also reads `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for Google sign-in (optional — app runs without them, but that provider fails).
+- Copy `env-example` → `.env`: `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `MONGODB_DB_NAME` (optional, default `bechakena`), `NEXT_PUBLIC_SERVER_URL`, `IMGBB_API_KEY`, Google OAuth keys, Stripe keys.
+- Google sign-in is optional: the app runs without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, but that provider fails.
 
 ## Toolchain quirks
 

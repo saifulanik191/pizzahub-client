@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Pizza,
+  Tag,
   Mail,
 } from "lucide-react";
 
@@ -45,7 +45,7 @@ const STATUS_ICONS = {
 const STATUS_NOTES = {
   accepted: "You accepted this",
   rejected: "You rejected this",
-  cancelled: "Customer cancelled this",
+  cancelled: "Buyer cancelled this",
 };
 
 const VendorOrdersPage = () => {
@@ -150,7 +150,7 @@ const VendorOrdersPage = () => {
 
       if (err instanceof TypeError || String(err.message).includes("fetch")) {
         toast.error(
-          "Can't reach the server — run 'node index.js' in pizzahub-server.",
+          "Can't reach the server — run 'node index.js' in bechakena-server.",
           { id: toastId },
         );
       } else {
@@ -167,68 +167,68 @@ const VendorOrdersPage = () => {
 
       {/* ============ PAGE HEADER ============ */}
       <div className="mb-8">
-        <p className="text-sm font-medium text-[#B92D24]">Your Pizzahub</p>
+        <p className="text-sm font-medium text-[#15493A]">Seller Hub</p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#242424]">
-          Customer Orders
+        <h1 className="mt-2 text-3xl font-bold text-[#14201C]">
+          Buyer Orders
         </h1>
 
-        <p className="mt-2 max-w-2xl text-[#77716C]">
+        <p className="mt-2 max-w-2xl text-[#5C6B65]">
           Review incoming orders and accept or reject them in time.
         </p>
       </div>
 
       {/* ============ SUMMARY CHIPS ============ */}
       <div className="grid gap-5 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#E9DDCA] bg-white p-5">
-          <p className="text-sm font-semibold text-[#77716C]">Pending</p>
-          <p className="mt-2 text-3xl font-extrabold text-[#B07C00]">
+        <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
+          <p className="text-sm font-semibold text-[#5C6B65]">Pending</p>
+          <p className="mt-2 text-3xl font-extrabold text-[#AD661C]">
             {counts.pending}
           </p>
-          <p className="mt-1 text-xs text-[#A39A8F]">Awaiting your response</p>
+          <p className="mt-1 text-xs text-[#8A9691]">Awaiting your response</p>
         </div>
 
-        <div className="rounded-2xl border border-[#E9DDCA] bg-white p-5">
-          <p className="text-sm font-semibold text-[#77716C]">Accepted</p>
-          <p className="mt-2 text-3xl font-extrabold text-[#157F3D]">
+        <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
+          <p className="text-sm font-semibold text-[#5C6B65]">Accepted</p>
+          <p className="mt-2 text-3xl font-extrabold text-[#1D7A4C]">
             {counts.accepted}
           </p>
-          <p className="mt-1 text-xs text-[#A39A8F]">Confirmed by you</p>
+          <p className="mt-1 text-xs text-[#8A9691]">Confirmed by you</p>
         </div>
 
-        <div className="rounded-2xl border border-[#E9DDCA] bg-white p-5">
-          <p className="text-sm font-semibold text-[#77716C]">Rejected</p>
-          <p className="mt-2 text-3xl font-extrabold text-[#B92D24]">
+        <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
+          <p className="text-sm font-semibold text-[#5C6B65]">Rejected</p>
+          <p className="mt-2 text-3xl font-extrabold text-[#15493A]">
             {counts.rejected}
           </p>
-          <p className="mt-1 text-xs text-[#A39A8F]">Declined by you</p>
+          <p className="mt-1 text-xs text-[#8A9691]">Declined by you</p>
         </div>
       </div>
 
       {/* ============ ORDERS CARD ============ */}
-      <div className="mt-8 rounded-2xl border border-[#E9DDCA] bg-white p-6 shadow-sm sm:p-8">
+      <div className="mt-8 rounded-2xl border border-[#E3DCD0] bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#F5EDDF] text-[#242424]">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#F7F4EE] text-[#14201C]">
             <ShoppingBag className="h-5 w-5" />
           </span>
 
           <div>
-            <h2 className="text-lg font-bold text-[#242424]">
+            <h2 className="text-lg font-bold text-[#14201C]">
               Incoming Orders
             </h2>
-            <p className="text-sm text-[#77716C]">
+            <p className="text-sm text-[#5C6B65]">
               Confirm the order or cancel the order
             </p>
           </div>
         </div>
 
-        <div className="mt-6 border-t border-[#EDE3D9]" />
+        <div className="mt-6 border-t border-[#EFEBE3]" />
 
         {/* ============ LOADING ============ */}
         {loading && (
           <div className="flex flex-col items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-[#B92D24]" />
-            <p className="mt-3 text-sm text-[#77716C]">Loading orders...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#15493A]" />
+            <p className="mt-3 text-sm text-[#5C6B65]">Loading orders...</p>
           </div>
         )}
 
@@ -239,13 +239,13 @@ const VendorOrdersPage = () => {
               <AlertCircle className="h-7 w-7" />
             </span>
 
-            <h3 className="mt-4 font-bold text-[#242424]">Orders not found</h3>
+            <h3 className="mt-4 font-bold text-[#14201C]">Orders not found</h3>
 
-            <p className="mt-2 max-w-sm text-sm text-[#77716C]">{error}</p>
+            <p className="mt-2 max-w-sm text-sm text-[#5C6B65]">{error}</p>
 
             <button
               onClick={() => window.location.reload()}
-              className="mt-5 rounded-lg bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+              className="mt-5 rounded-lg bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
             >
               Reload
             </button>
@@ -255,17 +255,17 @@ const VendorOrdersPage = () => {
         {/* ============ EMPTY STATE ============ */}
         {!loading && !error && orders.length === 0 && (
           <div className="flex flex-col items-center py-14 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#FCE8E5] text-[#B92D24]">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#EEF5F2] text-[#15493A]">
               <ShoppingBag className="h-7 w-7" />
             </span>
 
-            <h3 className="mt-4 font-bold text-[#242424]">No order yet</h3>
+            <h3 className="mt-4 font-bold text-[#14201C]">No order yet</h3>
           </div>
         )}
 
         {/* ============ ORDER LIST ============ */}
         {!loading && !error && orders.length > 0 && (
-          <ul className="divide-y divide-[#EDE3D9]">
+          <ul className="divide-y divide-[#EFEBE3]">
             {orders.map((order) => {
               const status = order.status || "pending";
               const badgeStyle = STATUS_STYLES[status] || STATUS_STYLES.pending;
@@ -277,7 +277,7 @@ const VendorOrdersPage = () => {
                   className="flex flex-wrap items-center gap-4 py-4"
                 >
                   {/* Thumbnail */}
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#FAF6EE]">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F7F4EE]">
                     {order.itemImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -287,7 +287,7 @@ const VendorOrdersPage = () => {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <Pizza className="h-6 w-6 text-[#B92D24]/50" />
+                        <Tag className="h-6 w-6 text-[#15493A]/50" />
                       </div>
                     )}
                   </div>
@@ -295,20 +295,20 @@ const VendorOrdersPage = () => {
                   {/* Order info */}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <h3 className="truncate font-bold text-[#242424]">
+                      <h3 className="truncate font-bold text-[#14201C]">
                         {order.itemName}
                       </h3>
 
-                      <span className="text-sm font-semibold text-[#77716C]">
+                      <span className="text-sm font-semibold text-[#5C6B65]">
                         × {order.quantity || 1}
                       </span>
 
-                      <span className="text-sm font-extrabold text-[#B92D24]">
+                      <span className="text-sm font-extrabold text-[#15493A]">
                         ${Number(order.total || 0).toFixed(2)}
                       </span>
                     </div>
 
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A39A8F]">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8A9691]">
                       <span className="flex items-center gap-1">
                         <Mail className="h-3 w-3" />
                         {order.customerName || order.customerEmail}
@@ -331,11 +331,11 @@ const VendorOrdersPage = () => {
                     {(order.deliveryDate ||
                       order.deliveryAddress ||
                       order.message) && (
-                      <div className="mt-2 space-y-1 rounded-lg bg-[#FAF6EE] px-3 py-2 text-xs text-[#77716C]">
+                      <div className="mt-2 space-y-1 rounded-lg bg-[#F7F4EE] px-3 py-2 text-xs text-[#5C6B65]">
                         {order.deliveryDate && (
                           <p>
                             Delivery:{" "}
-                            <span className="font-bold text-[#242424]">
+                            <span className="font-bold text-[#14201C]">
                               {order.deliveryDate}
                             </span>
                           </p>
@@ -344,7 +344,7 @@ const VendorOrdersPage = () => {
                         {order.deliveryAddress && (
                           <p>
                             Address:{" "}
-                            <span className="font-semibold text-[#242424]">
+                            <span className="font-semibold text-[#14201C]">
                               {order.deliveryAddress}
                             </span>
                           </p>
@@ -353,7 +353,7 @@ const VendorOrdersPage = () => {
                         {order.message && (
                           <p>
                             Message:{" "}
-                            <span className="italic text-[#242424]">
+                            <span className="italic text-[#14201C]">
                               &ldquo;{order.message}&rdquo;
                             </span>
                           </p>
@@ -378,7 +378,7 @@ const VendorOrdersPage = () => {
                         <button
                           onClick={() => handleStatus(order, "accepted")}
                           disabled={updatingId === order._id}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#157F3D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0f6a32] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D7A4C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0f6a32] disabled:opacity-50"
                         >
                           {updatingId === order._id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -398,7 +398,7 @@ const VendorOrdersPage = () => {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs font-semibold text-[#A39A8F]">
+                      <span className="text-xs font-semibold text-[#8A9691]">
                         {STATUS_NOTES[status] || "Decided"}
                       </span>
                     )}

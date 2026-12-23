@@ -3,13 +3,14 @@
 import Link from "next/link";
 
 import {
-  Pizza,
   LayoutDashboard,
   Home,
   LogOut,
   X,
   ChevronRight,
 } from "lucide-react";
+
+import Logo from "../components/brand/Logo";
 
 const SidebarContent = ({
   pathname,
@@ -24,48 +25,44 @@ const SidebarContent = ({
   return (
     <div className="flex h-full flex-col">
       {/* LOGO */}
-      <div className="flex h-20 items-center justify-between border-b border-[#E9DDCA] px-5">
+      <div className="flex h-20 items-center justify-between border-b border-line px-5">
         <Link
           href="/dashboard"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2"
+          aria-label="BechaKena.com dashboard"
+          className="rounded-xl"
         >
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#FFC107] text-[#B92D24] shadow-sm">
-            <Pizza className="h-6 w-6" strokeWidth={2.2} />
-          </span>
-
-          <span className="text-xl font-extrabold tracking-tight text-[#242424]">
-            Pizza<span className="text-[#B92D24]">Hub</span>
-          </span>
+          <Logo size="sm" />
         </Link>
 
         {/* MOBILE CLOSE BUTTON */}
         <button
+          type="button"
           onClick={() => setMobileOpen(false)}
-          className="rounded-lg p-2 text-[#77716C] transition hover:bg-[#FFF1E2] hover:text-[#B92D24] lg:hidden"
+          className="rounded-full p-2 text-muted transition hover:bg-paper-deep hover:text-brand-700 lg:hidden"
           aria-label="Close dashboard menu"
         >
-          <X className="h-5 w-5" />
+          <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
 
       {/* NAVIGATION */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
-        <p className="mb-3 px-3 text-xs font-bold uppercase tracking-wider text-[#A39A8F]">
-          Main Menu
+        <p className="mb-3 px-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-subtle">
+          Dashboard
         </p>
 
         {/* DASHBOARD HOME */}
         <Link
           href="/dashboard"
           onClick={() => setMobileOpen(false)}
-          className={`mb-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
+          className={`mb-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold transition ${
             pathname === "/dashboard"
-              ? "bg-[#B92D24] text-white shadow-sm"
-              : "text-[#242424] hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+              ? "bg-brand-700 text-white shadow-sm"
+              : "text-ink/80 hover:bg-brand-50 hover:text-brand-800"
           }`}
         >
-          <LayoutDashboard className="h-5 w-5" />
+          <LayoutDashboard aria-hidden="true" className="h-5 w-5" />
           Dashboard
         </Link>
 
@@ -80,38 +77,38 @@ const SidebarContent = ({
                 key={item.name}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold transition ${
+                className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-bold transition ${
                   isActive
-                    ? "bg-[#B92D24] text-white shadow-sm"
-                    : "text-[#242424] hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+                    ? "bg-brand-700 text-white shadow-sm"
+                    : "text-ink/80 hover:bg-brand-50 hover:text-brand-800"
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className="h-5 w-5" />
+                  <Icon aria-hidden="true" className="h-5 w-5" />
                   {item.name}
                 </span>
 
-                {isActive && <ChevronRight className="h-4 w-4" />}
+                {isActive && <ChevronRight aria-hidden="true" className="h-4 w-4" />}
               </Link>
             );
           })}
         </div>
 
         {/* EXTRA INFORMATION */}
-        <p className="mt-6 px-3 text-xs leading-5 text-[#A39A8F]">
-          More dashboard features will be available soon.
+        <p className="mt-6 px-3 text-xs leading-5 text-subtle">
+          More dashboard features are on the way.
         </p>
       </div>
 
       {/* BOTTOM SECTION */}
-      <div className="border-t border-[#E9DDCA] p-4">
+      <div className="border-t border-line p-4">
         {/* BACK TO HOME */}
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="mb-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#242424] transition hover:bg-[#FFF1E2] hover:text-[#B92D24]"
+          className="mb-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/80 transition hover:bg-brand-50 hover:text-brand-800"
         >
-          <Home className="h-5 w-5" />
+          <Home aria-hidden="true" className="h-5 w-5" />
           Back to Home
         </Link>
 
@@ -119,17 +116,18 @@ const SidebarContent = ({
         <div className="relative mb-4">
           <details className="group relative">
             {/* PROFILE TRIGGER */}
-            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl bg-white p-2 ring-1 ring-[#E9DDCA] transition hover:ring-[#B92D24] [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl bg-paper p-2 ring-1 ring-line transition hover:ring-brand-300 [&::-webkit-details-marker]:hidden">
               {/* PROFILE IMAGE */}
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#FCE8E5]">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-brand-700">
                 {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.image}
                     alt={user.name || "User"}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#B92D24]">
+                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-white">
                     {user.name?.charAt(0).toUpperCase() || "U"}
                   </div>
                 )}
@@ -137,42 +135,46 @@ const SidebarContent = ({
 
               {/* USER NAME */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#242424]">
+                <p className="truncate text-sm font-bold text-ink">
                   {user.name || "User"}
                 </p>
-                <p className="text-xs text-[#77716C]">View profile</p>
+                <p className="text-xs text-muted">View profile</p>
               </div>
 
-              <ChevronRight className="h-4 w-4 text-[#A39A8F] transition group-open:rotate-90" />
+              <ChevronRight
+                aria-hidden="true"
+                className="h-4 w-4 text-subtle transition group-open:rotate-90"
+              />
             </summary>
 
             {/* POPOVER */}
-            <div className="absolute bottom-1 left-full z-50 ml-3 hidden w-64 rounded-xl border border-[#EDE3D9] bg-white p-4 shadow-xl group-open:block">
+            <div className="absolute bottom-1 left-full z-50 ml-3 hidden w-64 rounded-2xl border border-line bg-white p-4 shadow-lift group-open:block">
               {/* PROFILE INFO */}
-              <div className="flex items-center gap-3 border-b border-[#EDE3D9] pb-4">
-                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#FCE8E5]">
+              <div className="flex items-center gap-3 border-b border-line-soft pb-4">
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-brand-700">
                   {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={user.image}
                       alt={user.name || "User"}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#B92D24]">
+                    <div className="flex h-full w-full items-center justify-center text-sm font-bold text-white">
                       {user.name?.charAt(0).toUpperCase() || "U"}
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#242424]">
+                  <p className="truncate text-sm font-bold text-ink">
                     {user.name || "User"}
                   </p>
-                  <p className="mb-2 truncate text-xs text-[#77716C]">
+                  <p className="mb-2 truncate text-xs text-muted">
                     {user.email}
                   </p>
                   <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${roleBadgeStyle}`}
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${roleBadgeStyle}`}
                   >
                     {formattedRole}
                   </span>
@@ -180,13 +182,14 @@ const SidebarContent = ({
               </div>
 
               {/* LOGOUT */}
-              <div className="border-t border-[#EDE3D9] pt-3">
+              <div className="pt-3">
                 <button
+                  type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#B92D24] transition hover:bg-[#FCE8E5] disabled:opacity-50"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-danger transition hover:bg-danger-soft disabled:opacity-50"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
                   {loggingOut ? "Logging out..." : "Logout"}
                 </button>
               </div>

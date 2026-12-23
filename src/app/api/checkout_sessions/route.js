@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { stripe } from "../../lib/stripe";
 import { getUserSession } from "../../lib/server";
 
-// Stripe Dashboard > Products > "The Full Oven (Premium)" > Price ID.
+// Stripe Dashboard > Products > Premium plan (subscription) > Price ID.
 // NOTE: mode "subscription" hole price ta recurring (monthly) hote hobe.
 // Nije price create korle env e boshate paro: STRIPE_PRICE_ID=price_xxx
 const PRICE_ID =

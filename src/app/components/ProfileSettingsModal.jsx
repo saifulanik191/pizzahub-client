@@ -5,6 +5,13 @@ import Image from "next/image";
 import { Loader2, Upload, X } from "lucide-react";
 
 import { authClient } from "../lib/auth-client";
+import {
+  ROLE_BADGE_STYLES,
+  ROLE_LABELS,
+  isApprovedSeller,
+  normalizeRole,
+  normalizeSellerStatus,
+} from "../lib/roles";
 
 // ============ IMAGE VALIDATION ============
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -21,15 +28,15 @@ const ProfileSettingsModal = ({ user, onClose }) => {
   const closeTimerRef = useRef(null);
 
   // ============ USER DETAILS ============
-  const userRole = user?.role || "customer";
-  const formattedRole = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+  const userRole = normalizeRole(user?.role);
+  const formattedRole =
+    userRole === "seller" && !isApprovedSeller(user)
+      ? normalizeSellerStatus(user) === "rejected"
+        ? "Seller (Rejected)"
+        : "Seller (Pending)"
+      : ROLE_LABELS[userRole] || "Buyer";
 
-  const roleBadgeStyle =
-    userRole === "vendor"
-      ? "bg-orange-100 text-orange-700"
-      : userRole === "admin"
-        ? "bg-red-100 text-red-700"
-        : "bg-green-100 text-green-700";
+  const roleBadgeStyle = ROLE_BADGE_STYLES[userRole] || ROLE_BADGE_STYLES.user;
 
   const userInitial =
     user?.name?.charAt(0).toUpperCase() ||
@@ -171,7 +178,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-[2px]"
       onClick={() => !saving && onClose()}
     >
       <div
@@ -179,16 +186,18 @@ const ProfileSettingsModal = ({ user, onClose }) => {
         aria-modal="true"
         aria-label="Profile settings"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E9DDCA] bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-white shadow-2xl"
       >
         {/* ============ HEADER ============ */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#EDE3D9] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-line-soft px-6 py-5">
           <div>
-            <h3 className="font-serif text-2xl font-bold text-[#242424]">
+            <p className="eyebrow">Your account</p>
+
+            <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink">
               Profile Settings
             </h3>
 
-            <p className="mt-1 text-sm text-[#77716C]">
+            <p className="mt-1 text-sm text-muted">
               Update your name and profile picture.
             </p>
           </div>
@@ -198,7 +207,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
             onClick={onClose}
             disabled={saving}
             aria-label="Close profile settings"
-            className="rounded-full p-2 text-[#77716C] transition hover:bg-[#FCE8E5] hover:text-[#B92D24] disabled:opacity-50"
+            className="rounded-full p-2 text-muted transition hover:bg-paper-deep hover:text-brand-700 disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -208,8 +217,9 @@ const ProfileSettingsModal = ({ user, onClose }) => {
         <form onSubmit={handleSubmit} className="px-6 py-5">
           {/* PROFILE IMAGE */}
           <div className="flex items-center gap-4">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E9DDCA] bg-[#F5EDDF] text-2xl font-bold text-[#B92D24]">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-paper text-2xl font-bold text-brand-700">
               {imagePreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={imagePreview}
                   alt="Profile preview"
@@ -231,7 +241,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
             <div className="min-w-0 flex-1">
               <label
                 htmlFor="profileImage"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#FFF0E7] px-3 py-2 text-xs font-bold text-[#B92D24] transition hover:bg-[#FCE2D5]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-50 px-3.5 py-2 text-xs font-bold text-brand-800 ring-1 ring-brand-100 transition hover:bg-brand-100"
               >
                 <Upload className="h-4 w-4" />
                 {imageFile ? "Change image" : "Upload image"}
@@ -245,10 +255,8 @@ const ProfileSettingsModal = ({ user, onClose }) => {
                 className="hidden"
               />
 
-              <p className="mt-2 truncate text-[11px] text-[#96877B]">
-                {imageFile
-                  ? imageFile.name
-                  : "JPG, PNG or WEBP (Max 5MB)"}
+              <p className="mt-2 truncate text-[11px] text-subtle">
+                {imageFile ? imageFile.name : "JPG, PNG or WEBP (Max 5MB)"}
               </p>
             </div>
           </div>
@@ -257,7 +265,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
           <div className="mt-5">
             <label
               htmlFor="profileName"
-              className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
             >
               Full name
             </label>
@@ -271,7 +279,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
               required
               autoComplete="name"
               placeholder="Your full name"
-              className="h-12 w-full rounded-xl border border-[#E9DDCA] bg-white px-4 text-sm text-[#242424] outline-none transition placeholder:text-[#A99D94] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/10"
+              className="field"
             />
           </div>
 
@@ -279,7 +287,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
           <div className="mt-4">
             <label
               htmlFor="profileEmail"
-              className="mb-2 block text-[12px] font-semibold uppercase tracking-wide text-[#242424]"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink/70"
             >
               Email address
             </label>
@@ -291,17 +299,17 @@ const ProfileSettingsModal = ({ user, onClose }) => {
               value={user?.email || ""}
               readOnly
               disabled
-              className="h-12 w-full cursor-not-allowed rounded-xl border border-[#E9DDCA] bg-[#FAF6EE] px-4 text-sm text-[#77716C] outline-none"
+              className="field cursor-not-allowed bg-paper text-muted"
             />
 
-            <p className="mt-2 text-[11px] text-[#96877B]">
+            <p className="mt-2 text-[11px] text-subtle">
               Your login email can&apos;t be changed here.
             </p>
           </div>
 
           {/* ACCOUNT TYPE (READ ONLY) */}
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#E9DDCA] bg-[#FAF6EE] px-4 py-3">
-            <span className="text-sm text-[#77716C]">Account type</span>
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-paper px-4 py-3">
+            <span className="text-sm text-muted">Account type</span>
 
             <span
               className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${roleBadgeStyle}`}
@@ -313,12 +321,12 @@ const ProfileSettingsModal = ({ user, onClose }) => {
           {/* STATUS MESSAGE */}
           {status && (
             <p
-              role="status"
+              role={status.type === "success" ? "status" : "alert"}
               aria-live="polite"
-              className={`mt-5 rounded-xl px-4 py-3 text-sm font-medium ${
+              className={`mt-5 rounded-2xl px-4 py-3 text-sm font-medium leading-6 ${
                 status.type === "success"
-                  ? "border border-[#BFE3CD] bg-[#E9F7EF] text-[#157F3D]"
-                  : "border border-[#F3C9C6] bg-[#FCE8E5] text-[#B92D24]"
+                  ? "border border-brand-200 bg-brand-50 text-brand-800"
+                  : "border border-red-200 bg-danger-soft text-danger"
               }`}
             >
               {status.message}
@@ -330,7 +338,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#B92D24] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#98231D] disabled:opacity-60"
+              className="btn btn-primary h-12 flex-1"
             >
               {saving ? (
                 <>
@@ -346,7 +354,7 @@ const ProfileSettingsModal = ({ user, onClose }) => {
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg border border-[#DCCDB8] px-5 py-3 text-sm font-bold text-[#242424] transition hover:bg-[#FFF1E2] disabled:opacity-60"
+              className="btn btn-secondary h-12 flex-1"
             >
               Cancel
             </button>

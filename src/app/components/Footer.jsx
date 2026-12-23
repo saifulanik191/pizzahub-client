@@ -1,165 +1,351 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Pizza, MapPin, Phone, Mail } from "lucide-react";
+import {
+  ArrowUp,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
 import {
   FaFacebookF,
-  FaXTwitter,
   FaInstagram,
   FaLinkedinIn,
+  FaXTwitter,
   FaYoutube,
 } from "react-icons/fa6";
 
-const navLinks = [
+import Logo from "./brand/Logo";
+
+// ============================================================
+// BECHAKENA.COM — SITE FOOTER
+// Newsletter UI + navigation + contact info + social links.
+// ============================================================
+
+const exploreLinks = [
   { name: "Home", href: "/" },
-  { name: "Browse Menu", href: "/menu" },
-  // CHANGED: "All Groups" (/groups) ar "My Groups" (/my-groups) link duti
-  // remove kora hoise — karon ekhon /groups route-i nei (menu hoye geche),
-  // ar /my-groups page ta age thekei chilo na (404 dito).
-  { name: "Dashboard", href: "/dashboard" },
-  { name: "Sign In", href: "/login" },
+  { name: "Browse Listings", href: "/menu" },
+  { name: "Categories", href: "/categories" },
+  { name: "About Us", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
+
+const marketplaceLinks = [
+  { name: "Start Selling", href: "/signup" },
+  { name: "Become a Seller", href: "/become-seller" },
+  { name: "Seller Dashboard", href: "/dashboard/vendor" },
+  { name: "My Orders", href: "/dashboard/customer" },
+  { name: "Help & FAQ", href: "/contact#faq" },
 ];
 
 const contactInfo = [
   {
     icon: MapPin,
-    label: "Address",
-    lines: ["128 6th Ave, New York, NY 10015", "United States, Dcca-1212"],
+    label: "Visit us",
+    lines: ["House 12, Road 5, Dhanmondi", "Dhaka 1205, Bangladesh"],
   },
   {
     icon: Phone,
-    label: "Phone",
-    lines: ["+1 (212) 555-0128"],
-    href: "tel:+12125550128",
+    label: "Call us",
+    lines: ["+880 1700-000000"],
+    href: "tel:+8801700000000",
   },
   {
     icon: Mail,
-    label: "Email",
-    lines: ["hello@pizzahub.com"],
-    href: "mailto:hello@pizzahub.com",
+    label: "Email us",
+    lines: ["hello@bechakena.com"],
+    href: "mailto:hello@bechakena.com",
+  },
+  {
+    icon: Clock,
+    label: "Support hours",
+    lines: ["Sat–Thu · 9:00 AM – 8:00 PM"],
   },
 ];
 
 const socials = [
-  { name: "Facebook", href: "https://www.facebook.com/pizzahub", icon: FaFacebookF },
-  // Doc: "Use the new X logo instead of the old Twitter bird" — FaXTwitter ✓
-  { name: "X", href: "https://x.com/pizzahub", icon: FaXTwitter },
-  { name: "Instagram", href: "https://www.instagram.com/pizzahub", icon: FaInstagram },
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/pizzahub", icon: FaLinkedinIn },
-  { name: "YouTube", href: "https://www.youtube.com/@pizzahub", icon: FaYoutube },
+  {
+    name: "Facebook",
+    href: "https://www.facebook.com/bechakena",
+    icon: FaFacebookF,
+  },
+  { name: "X", href: "https://x.com/bechakena", icon: FaXTwitter },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/bechakena",
+    icon: FaInstagram,
+  },
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/company/bechakena",
+    icon: FaLinkedinIn,
+  },
+  {
+    name: "YouTube",
+    href: "https://www.youtube.com/@bechakena",
+    icon: FaYoutube,
+  },
 ];
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export default function Footer() {
-  // ============ DASHBOARD ALIGNMENT ============
-  // Sidebar ta fixed (w-72 = 18rem) ar full height e chole — tai dashboard
-  // route e footer ke lg:ml-72 diye content column er sathe align korte hobe,
-  // na hole footer er left side sidebar er niche chole jay.
   const pathname = usePathname();
   const onDashboard = pathname?.startsWith("/dashboard") ?? false;
 
+  const [email, setEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState(null);
+
+  const handleSubscribe = (event) => {
+    event.preventDefault();
+    const value = email.trim();
+
+    if (!EMAIL_PATTERN.test(value)) {
+      setNewsletterStatus({
+        type: "error",
+        message: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    setNewsletterStatus({
+      type: "success",
+      message: "You're on the list! Look out for our next edit of finds and tips.",
+    });
+    setEmail("");
+  };
+
   return (
     <footer
-      className={`relative isolate overflow-hidden border-t border-[#E9DDCA] bg-[#F5EDDF] text-[#242424]${onDashboard ? " lg:ml-72" : ""}`}
+      className={`relative isolate overflow-hidden bg-brand-900 text-paper${onDashboard ? " lg:ml-72" : ""}`}
     >
-      {/* Subtle food accents, matching the hero banner */}
+      {/* Subtle dot-grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-10 top-16 select-none text-[150px] opacity-[0.05] grayscale"
-      >
-        🍕
-      </div>
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at center, #ffffff 1px, transparent 1.2px)",
+          backgroundSize: "26px 26px",
+        }}
+      />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-6 bottom-24 hidden select-none text-[110px] opacity-[0.05] grayscale lg:block"
-      >
-        🍔
-      </div>
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-accent-400/20"
+      />
 
-      <div className="relative mx-auto container px-4 pb-8 pt-14 sm:px-6 lg:px-10 lg:pt-20">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.15fr] lg:gap-[58px]">
-          {/* ============ LOGO + SHORT DESCRIPTION + SOCIALS ============ */}
+      <div className="container-page relative pb-8 pt-14 lg:pt-16">
+        {/* ============ NEWSLETTER ============ */}
+        <section
+          aria-labelledby="newsletter-heading"
+          className="grid gap-6 rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-[1fr_0.95fr] lg:items-center lg:gap-10"
+        >
           <div>
-            <Link href="/" aria-label="PizzaHub home" className="inline-flex items-center gap-2">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFC107] text-[#B92D24] shadow-sm">
-                <Pizza className="h-7 w-7" strokeWidth={2.2} />
-              </span>
-              <span className="text-2xl font-extrabold tracking-tight text-[#242424] sm:text-3xl">
-                Pizza<span className="text-[#B92D24]">Hub</span>
-              </span>
-            </Link>
-
-            <p className="mt-6 max-w-[330px] text-[15px] leading-[1.9] text-[#77716C]">
-              Hot, cheesy pizzas baked fresh in a wood-fired oven and delivered
-              to your door — fast, hot, and free 24 hours a day.
+            <p className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent-300">
+              <Mail aria-hidden="true" className="h-3.5 w-3.5" />
+              The BechaKena edit
             </p>
 
-            {/* Social media links */}
-            <div className="mt-7 flex items-center gap-2.5">
+            <h2
+              id="newsletter-heading"
+              className="mt-3 text-2xl font-extrabold leading-tight tracking-[-0.03em] text-paper sm:text-3xl"
+            >
+              Fresh finds and smart selling tips, straight to your inbox.
+            </h2>
+
+            <p className="mt-2 max-w-xl text-sm leading-6 text-paper/65">
+              New categories, local picks and simple ways to sell more — no
+              spam, unsubscribe whenever you like.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubscribe} noValidate className="w-full">
+            <label htmlFor="newsletter-email" className="sr-only">
+              Email address
+            </label>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <div className="relative flex-1">
+                <Mail
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/40"
+                />
+
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  name="email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (newsletterStatus?.type === "error") {
+                      setNewsletterStatus(null);
+                    }
+                  }}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  aria-describedby="newsletter-status"
+                  aria-invalid={newsletterStatus?.type === "error"}
+                  className="h-12 w-full rounded-full border border-white/15 bg-white/10 pl-11 pr-4 text-sm text-paper outline-none transition placeholder:text-paper/40 hover:border-white/25 focus:border-accent-400 focus:bg-white/15 focus:ring-4 focus:ring-accent-400/15"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-400 px-6 text-sm font-bold text-ink transition hover:bg-accent-300"
+              >
+                Subscribe
+                <Send aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div
+              id="newsletter-status"
+              aria-live="polite"
+              className="min-h-[22px]"
+            >
+              {newsletterStatus && (
+                <p
+                  className={`mt-2 flex items-start gap-1.5 text-xs font-medium leading-5 ${
+                    newsletterStatus.type === "success"
+                      ? "text-accent-200"
+                      : "text-red-300"
+                  }`}
+                >
+                  {newsletterStatus.type === "success" && (
+                    <CheckCircle2
+                      aria-hidden="true"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    />
+                  )}
+                  {newsletterStatus.message}
+                </p>
+              )}
+            </div>
+          </form>
+        </section>
+
+        {/* ============ MAIN FOOTER COLUMNS ============ */}
+        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.85fr_0.95fr_1.3fr] lg:gap-8">
+          {/* BRAND + SOCIALS */}
+          <div>
+            <Link
+              href="/"
+              aria-label="BechaKena.com — home"
+              className="inline-flex rounded-xl"
+            >
+              <Logo theme="dark" size="md" withTagline />
+            </Link>
+
+            <p className="mt-5 max-w-sm text-sm leading-6 text-paper/65">
+              BechaKena.com is a community marketplace for new and used
+              products — a simple, trustworthy place to buy and sell quality
+              things and find something you&apos;ll love for less.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               {socials.map((social) => {
                 const Icon = social.icon;
+
                 return (
                   <a
                     key={social.name}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={social.name}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[15px] text-[#242424] shadow-sm ring-1 ring-[#E9DDCA] transition hover:bg-[#B92D24] hover:text-white hover:ring-[#B92D24]"
+                    aria-label={`BechaKena.com on ${social.name}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[15px] text-paper/80 transition hover:border-accent-400 hover:bg-accent-400 hover:text-ink"
                   >
-                    <Icon />
+                    <Icon aria-hidden="true" />
                   </a>
                 );
               })}
             </div>
           </div>
 
-          {/* ============ IMPORTANT NAVIGATION LINKS ============ */}
-          <div>
-            <h2 className="text-lg font-extrabold uppercase tracking-wide text-[#242424]">
-              Quick Links
+          {/* EXPLORE */}
+          <nav aria-labelledby="footer-explore-heading">
+            <h2
+              id="footer-explore-heading"
+              className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent-300"
+            >
+              Explore
             </h2>
-            <span
-              aria-hidden="true"
-              className="mt-3 mb-6 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#B92D24] via-[#B92D24] to-[#FFC107]"
-            />
-            <ul className="space-y-[14px]">
-              {navLinks.map((link) => (
+
+            <ul className="mt-5 space-y-3">
+              {exploreLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-[#242424] transition-colors duration-200 hover:text-[#B92D24]"
+                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-paper/75 transition hover:text-paper"
                   >
-                    <span className="text-[#B92D24]">▸</span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-accent-400 transition group-hover:translate-x-0.5"
+                    />
                     {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* ============ CONTACT INFORMATION ============ */}
-          <div>
-            <h2 className="text-lg font-extrabold uppercase tracking-wide text-[#242424]">
-              Contact Info
+          {/* MARKETPLACE */}
+          <nav aria-labelledby="footer-marketplace-heading">
+            <h2
+              id="footer-marketplace-heading"
+              className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent-300"
+            >
+              Marketplace
             </h2>
-            <span
-              aria-hidden="true"
-              className="mt-3 mb-6 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#B92D24] via-[#B92D24] to-[#FFC107]"
-            />
-            <ul className="space-y-5">
+
+            <ul className="mt-5 space-y-3">
+              {marketplaceLinks.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-1.5 text-sm font-medium text-paper/75 transition hover:text-paper"
+                  >
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-accent-400 transition group-hover:translate-x-0.5"
+                    />
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* CONTACT */}
+          <div>
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent-300">
+              Contact info
+            </h2>
+
+            <ul className="mt-5 space-y-4">
               {contactInfo.map((item) => {
                 const Icon = item.icon;
+
                 const body = (
                   <>
-                    <span className="text-[13px] font-bold uppercase tracking-wide text-[#B92D24]">
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-paper/45">
                       {item.label}
                     </span>
-                    <span className="mt-1 block text-[15px] leading-[1.7] text-[#77716C]">
-                      {item.lines.map((line, i) => (
+                    <span className="mt-0.5 block text-sm leading-6 text-paper/75">
+                      {item.lines.map((line, index) => (
                         <React.Fragment key={line}>
-                          {i > 0 && <br />}
+                          {index > 0 && <br />}
                           {line}
                         </React.Fragment>
                       ))}
@@ -169,13 +355,14 @@ export default function Footer() {
 
                 return (
                   <li key={item.label} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#B92D24] shadow-sm ring-1 ring-[#E9DDCA]">
-                      <Icon className="h-4 w-4" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-accent-300">
+                      <Icon aria-hidden="true" className="h-4 w-4" />
                     </span>
+
                     {item.href ? (
                       <a
                         href={item.href}
-                        className="transition hover:text-[#B92D24]"
+                        className="transition hover:text-accent-200"
                       >
                         {body}
                       </a>
@@ -189,19 +376,28 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ============ COPYRIGHT ============ */}
-        <div className="mt-14 flex flex-col items-center gap-4 border-t border-[#E9DDCA] pt-7 text-center sm:mt-16 sm:flex-row sm:gap-7 sm:text-left">
-          <p className="text-[14px] text-[#77716C]">
+        {/* ============ BOTTOM BAR ============ */}
+        <div className="mt-12 flex flex-col items-center gap-4 border-t border-white/10 pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
+          <p className="text-[13px] text-paper/55">
             © 2026{" "}
-            <span className="font-bold text-[#242424]">
-              Pizza<span className="text-[#B92D24]">Hub</span>
+            <span className="font-bold text-paper">
+              BechaKena<span className="text-accent-300">.com</span>
             </span>
-            . All Rights Reserved.
+            . All rights reserved.
           </p>
-          <span className="hidden h-px flex-1 bg-[#E9DDCA] sm:block" />
-          <p className="text-[14px] text-[#77716C]">
-            Fresh pizzas. Fast delivery. Free 24 Hours.
+
+          <p className="text-[13px] text-paper/55">
+            Buy smart. Sell easy. Love it twice.
           </p>
+
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-2 text-xs font-bold text-paper/75 transition hover:border-accent-400 hover:text-accent-300"
+          >
+            Back to top
+            <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </footer>

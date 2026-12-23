@@ -1,33 +1,27 @@
 "use client";
 
 // ============================================================
-// NEW PAGE: /dashboard/vendor/add-menu-item
-// Ei page ta IMAGE 1 er design onujayi banano hoise — vendor ekhane
-// pizza item (ar chaile notun category) add korbe.
+// PAGE: /dashboard/vendor/add-menu-item
+// Seller adds a new product listing (and a category if needed).
 //
-// IMPORTANT: Approval / conditional system EKHONO add kora hoyni.
-//            Vendor submit korlei item ta directly /menu-items e chole jabe
-//            ar main site er menu page e chole ashbe.
+// IMPORTANT: New listings start as "pending" on the server and
+// stay hidden from public Browse Listings until an admin approves.
 // ============================================================
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import toast, { Toaster } from "react-hot-toast";
-import { ArrowRight, ArrowLeft, Crown, Loader2, Pizza } from "lucide-react";
+import { ArrowRight, ArrowLeft, Crown, Loader2, Tag } from "lucide-react";
 
 import { authClient } from "@/app/lib/auth-client";
 import { getSubscriptionStatus } from "@/app/lib/payment";
+import { MARKETPLACE_CATEGORIES } from "@/app/lib/categories";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
 
-// ============ DEFAULT CATEGORY (jodi kono category na thake, tahole ei gulo dropdown e thakbe) ============
-const FALLBACK_CATEGORIES = [
-  "Classic Pizzas",
-  "Veg Pizzas",
-  "Non-Veg Pizzas",
-  "Italian Pizzas",
-];
+// ============ DEFAULT CATEGORIES (fallback dropdown if API returns none) ============
+const FALLBACK_CATEGORIES = MARKETPLACE_CATEGORIES.map((c) => c.title);
 
 // Special value — select e eta choose korle "new category" input khule ashe
 const NEW_CATEGORY_OPTION = "__new_category__";
@@ -49,7 +43,7 @@ const AddMenuItemPage = () => {
   const [categories, setCategories] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  // ============ SUBSCRIPTION STATUS (Free plan max 3 active item) ============
+  // ============ SUBSCRIPTION STATUS (Free plan max 3 active listings) ============
   // Backend eo limit check kore (POST /menu-items), ekhane shudhu
   // vendor ke age thekei janate banner dekhabe.
   const [subscription, setSubscription] = useState(null);
@@ -127,7 +121,7 @@ const AddMenuItemPage = () => {
       return toast.error("Please enter a valid price.");
 
     setSubmitting(true);
-    const toastId = toast.loading("Saving menu item...");
+    const toastId = toast.loading("Saving listing...");
 
     try {
       // JWT token (vendor login thaklei ei page e ashte pare)
@@ -200,11 +194,11 @@ const AddMenuItemPage = () => {
 
       const itemData = await itemRes.json();
       if (!itemRes.ok)
-        throw new Error(itemData.message || "Failed to save menu item");
+        throw new Error(itemData.message || "Failed to save listing");
 
       toast.success(
         itemData.message ||
-          "Submitted! Your item is pending admin approval before customers can see it.",
+          "Submitted! Your listing is pending admin approval before buyers can see it.",
         { id: toastId },
       );
 
@@ -219,13 +213,13 @@ const AddMenuItemPage = () => {
       setNewCategoryName("");
       setCategory(finalCategory);
     } catch (err) {
-      console.error("Add Menu Item Error:", err);
+      console.error("Add Listing Error:", err);
 
       // ============ FRIENDLY ERROR (network problem hole) ============
       // Browser "Failed to fetch" dey jokhon API server (localhost:8000) i running na
       if (err instanceof TypeError || String(err.message).includes("fetch")) {
         toast.error(
-          "Can't reach the server — run 'node index.js' in pizzahub-server, then try again.",
+          "Can't reach the server — run 'node index.js' in bechakena-server, then try again.",
           { id: toastId },
         );
       } else {
@@ -240,37 +234,37 @@ const AddMenuItemPage = () => {
     <div className="mx-auto max-w-4xl">
       <Toaster position="top-center" />
 
-      {/* ============ PAGE HEADER (Image 1 er moton) ============ */}
+      {/* ============ PAGE HEADER ============ */}
       <div className="mb-8">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B92D24]">
-          Your Pizzeria
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#15493A]">
+          Seller Hub
         </p>
 
-        <h1 className="mt-3 font-serif text-4xl font-bold text-[#242424] sm:text-5xl">
-          Add Menu Item
+        <h1 className="mt-3 font-serif text-4xl font-bold text-[#14201C] sm:text-5xl">
+          Add Listing
         </h1>
 
-        <p className="mt-2 text-[#77716C]">
-          New items go to admin review first — they appear in Browse Menu once
-          approved.
+        <p className="mt-2 text-[#5C6B65]">
+          New listings go to admin review first — they appear in Browse Listings
+          once approved.
         </p>
       </div>
 
       {/* ============ FREE PLAN LIMIT BANNER ============ */}
       {subscription && !subscription.premium && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFC107] bg-[#FFF9E8] p-5">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E39A3B] bg-[#FFF9E8] p-5">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FFC107] text-[#B92D24]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E39A3B] text-[#15493A]">
               <Crown className="h-5 w-5" />
             </span>
 
             <div>
-              <p className="text-sm font-bold text-[#242424]">
+              <p className="text-sm font-bold text-[#14201C]">
                 Free plan — up to {subscription.activeItemLimit || 3} active
-                menu items
+                listings
               </p>
 
-              <p className="mt-0.5 text-xs text-[#77716C]">
+              <p className="mt-0.5 text-xs text-[#5C6B65]">
                 Upgrade to Premium for unlimited items, the Premium badge and
                 featured placement.
               </p>
@@ -279,7 +273,7 @@ const AddMenuItemPage = () => {
 
           <Link
             href="/dashboard/vendor/subscription"
-            className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#98231D]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#15493A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#103A2F]"
           >
             Upgrade
             <ArrowRight className="h-3.5 w-3.5" />
@@ -288,14 +282,14 @@ const AddMenuItemPage = () => {
       )}
 
       {/* ============ FORM CARD ============ */}
-      <div className="rounded-2xl border border-[#E9DDCA] bg-white p-6 shadow-sm sm:p-10">
-        <h2 className="font-serif text-2xl font-bold text-[#242424] sm:text-3xl">
-          Add something delicious
+      <div className="rounded-2xl border border-[#E3DCD0] bg-white p-6 shadow-sm sm:p-10">
+        <h2 className="font-serif text-2xl font-bold text-[#14201C] sm:text-3xl">
+          List an item for sale
         </h2>
 
-        {/* NOTE: approval system na, tai text o change kora hoise */}
-        <p className="mt-2 text-sm text-[#77716C]">
-          As soon as you save it, the item appears on the menu for customers.
+        <p className="mt-2 text-sm text-[#5C6B65]">
+          Add clear photos and honest details. Your listing goes live in Browse
+          Listings after admin approval.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
@@ -305,7 +299,7 @@ const AddMenuItemPage = () => {
             <div>
               <label
                 htmlFor="item-name"
-                className="block text-sm font-semibold text-[#242424]"
+                className="block text-sm font-semibold text-[#14201C]"
               >
                 Item name
               </label>
@@ -315,8 +309,8 @@ const AddMenuItemPage = () => {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Sunday Sausage"
-                className="mt-2 w-full rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A39A8F] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+                placeholder="e.g. iPhone 13 Pro, 128GB"
+                className="mt-2 w-full rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm text-[#14201C] outline-none transition placeholder:text-[#8A9691] focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
               />
             </div>
 
@@ -324,7 +318,7 @@ const AddMenuItemPage = () => {
             <div>
               <label
                 htmlFor="item-category"
-                className="block text-sm font-semibold text-[#242424]"
+                className="block text-sm font-semibold text-[#14201C]"
               >
                 Category
               </label>
@@ -333,7 +327,7 @@ const AddMenuItemPage = () => {
                 id="item-category"
                 value={isNewCategory ? NEW_CATEGORY_OPTION : category}
                 onChange={handleCategoryChange}
-                className="mt-2 w-full rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm font-semibold text-[#242424] outline-none transition focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+                className="mt-2 w-full rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm font-semibold text-[#14201C] outline-none transition focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -351,8 +345,8 @@ const AddMenuItemPage = () => {
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder="e.g. Cheese Burst Pizzas"
-                  className="mt-3 w-full rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A39A8F] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+                  placeholder="e.g. Smart Home"
+                  className="mt-3 w-full rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm text-[#14201C] outline-none transition placeholder:text-[#8A9691] focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
                 />
               )}
             </div>
@@ -362,7 +356,7 @@ const AddMenuItemPage = () => {
           <div>
             <label
               htmlFor="item-description"
-              className="block text-sm font-semibold text-[#242424]"
+              className="block text-sm font-semibold text-[#14201C]"
             >
               Description
             </label>
@@ -373,7 +367,7 @@ const AddMenuItemPage = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What makes it special?"
-              className="mt-2 w-full resize-y rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A39A8F] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+              className="mt-2 w-full resize-y rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm text-[#14201C] outline-none transition placeholder:text-[#8A9691] focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
             />
           </div>
 
@@ -383,7 +377,7 @@ const AddMenuItemPage = () => {
             <div>
               <label
                 htmlFor="item-price"
-                className="block text-sm font-semibold text-[#242424]"
+                className="block text-sm font-semibold text-[#14201C]"
               >
                 Price ($)
               </label>
@@ -395,8 +389,8 @@ const AddMenuItemPage = () => {
                 step="0.01"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="e.g. 18.00"
-                className="mt-2 w-full rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A39A8F] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+                placeholder="e.g. 180.00"
+                className="mt-2 w-full rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm text-[#14201C] outline-none transition placeholder:text-[#8A9691] focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
               />
             </div>
 
@@ -404,7 +398,7 @@ const AddMenuItemPage = () => {
             <div>
               <label
                 htmlFor="item-location"
-                className="block text-sm font-semibold text-[#242424]"
+                className="block text-sm font-semibold text-[#14201C]"
               >
                 Location
               </label>
@@ -414,8 +408,8 @@ const AddMenuItemPage = () => {
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Brooklyn, NY"
-                className="mt-2 w-full rounded-lg border border-[#E9DDCA] bg-white px-4 py-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A39A8F] focus:border-[#B92D24] focus:ring-2 focus:ring-[#B92D24]/20"
+                placeholder="e.g. Dhanmondi, Dhaka"
+                className="mt-2 w-full rounded-lg border border-[#E3DCD0] bg-white px-4 py-3 text-sm text-[#14201C] outline-none transition placeholder:text-[#8A9691] focus:border-[#15493A] focus:ring-2 focus:ring-[#15493A]/20"
               />
             </div>
           </div>
@@ -427,12 +421,12 @@ const AddMenuItemPage = () => {
           <div>
             <label
               htmlFor="item-image"
-              className="block text-sm font-semibold text-[#242424]"
+              className="block text-sm font-semibold text-[#14201C]"
             >
               Image
             </label>
 
-            <p className="mt-0.5 text-xs text-[#A39A8F]">
+            <p className="mt-0.5 text-xs text-[#8A9691]">
               optional — JPG, PNG or WEBP, max 5MB
             </p>
 
@@ -441,18 +435,17 @@ const AddMenuItemPage = () => {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-              className="mt-2 w-full cursor-pointer rounded-lg border border-dashed border-[#E9DDCA] bg-[#FFFCF7] px-4 py-3 text-sm text-[#77716C] file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#FCE8E5] file:px-4 file:py-2 file:text-xs file:font-bold file:text-[#B92D24] hover:border-[#B92D24] focus:border-[#B92D24] focus:outline-none focus:ring-2 focus:ring-[#B92D24]/20"
+              className="mt-2 w-full cursor-pointer rounded-lg border border-dashed border-[#E3DCD0] bg-[#FFFCF7] px-4 py-3 text-sm text-[#5C6B65] file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#EEF5F2] file:px-4 file:py-2 file:text-xs file:font-bold file:text-[#15493A] hover:border-[#15493A] focus:border-[#15493A] focus:outline-none focus:ring-2 focus:ring-[#15493A]/20"
             />
           </div>
 
           {/* ---- SUBMIT BUTTON ---- */}
-          {/* NOTE: Image e "Submit for review" lekha chilo, kintu approval system
-                   na, tai "Add to Menu" kora hoise (jeno misleading na hoy). */}
+          {/* New listings are saved as "pending" and need admin approval. */}
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#B92D24] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#98231D] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#15493A] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -461,7 +454,7 @@ const AddMenuItemPage = () => {
                 </>
               ) : (
                 <>
-                  Add to Menu
+                  Submit Listing
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -470,10 +463,10 @@ const AddMenuItemPage = () => {
             {/* Quick preview link — kothay item ta dekhabe */}
             <Link
               href="/menu"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#77716C] transition hover:text-[#B92D24]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#5C6B65] transition hover:text-[#15493A]"
             >
-              <Pizza className="h-4 w-4" />
-              View public menu
+              <Tag className="h-4 w-4" />
+              Browse public listings
             </Link>
           </div>
         </form>
@@ -482,7 +475,7 @@ const AddMenuItemPage = () => {
       {/* ---- BACK TO OVERVIEW ---- */}
       <Link
         href="/dashboard/vendor"
-        className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#77716C] transition hover:text-[#B92D24]"
+        className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5C6B65] transition hover:text-[#15493A]"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Overview

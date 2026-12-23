@@ -1,17 +1,17 @@
 "use client";
 
 // ============================================================
-// CHANGED: Ei overview er stat gulo age STATIC chilo (shob 0).
-// Ekhon DYNAMIC — nijer menu item ar customer order API theke count ashe:
-//   Total Menu Items / Active Menu Items / Pending Orders / Accepted Orders
-// "Current Plan" o DYNAMIC — /payments/subscription-status theke ashe
-// (Premium/Free + active item limit).
+// Seller overview page — stats are dynamic:
+// counts come from the seller's listings and buyer orders API:
+//   Total Listings / Active Listings / Pending Orders / Accepted Orders
+// "Current Plan" is also dynamic — from /payments/subscription-status
+// (Premium/Free + active listing limit).
 // ============================================================
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Salad,
+  Tag,
   CheckCircle2,
   Clock,
   CheckCheck,
@@ -26,6 +26,11 @@ import StatCard from "../StatCard";
 import { StatusDonut, CountBars } from "../Charts";
 import { authClient } from "@/app/lib/auth-client";
 import { getSubscriptionStatus } from "@/app/lib/payment";
+import {
+  isApprovedSeller,
+  normalizeRole,
+  normalizeSellerStatus,
+} from "@/app/lib/roles";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -33,6 +38,10 @@ const SERVER_URL =
 const VendorDashboard = () => {
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const sellerApproved = isApprovedSeller(user);
+  const isPendingSeller =
+    normalizeRole(user?.role) === "seller" && !sellerApproved;
+  const sellerStatus = normalizeSellerStatus(user);
 
   // ============ DYNAMIC DATA STATE ============
   const [items, setItems] = useState([]);
@@ -40,7 +49,7 @@ const VendorDashboard = () => {
   const [plan, setPlan] = useState(null); // { premium, planLabel, activeItemLimit }
   const [loading, setLoading] = useState(true);
 
-  // ============ MENU ITEMS + ORDERS + PLAN DONO FETCH ============
+  // ============ LISTINGS + ORDERS + PLAN FETCH ============
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -84,8 +93,12 @@ const VendorDashboard = () => {
     if (isPending) return;
     if (!user) return;
 
+    // Pending / rejected sellers cannot call seller-only APIs. The dashboard
+    // layout shows their application status instead of the seller stats.
+    if (!sellerApproved) return;
+
     fetchData();
-  }, [user, isPending]);
+  }, [user, isPending, sellerApproved]);
 
   // ============ DYNAMIC COUNTS ============
   const stats = useMemo(
@@ -100,34 +113,109 @@ const VendorDashboard = () => {
     [items, orders],
   );
 
+  // ============ PENDING / REJECTED SELLER VIEW ============
+  // Pending sellers can log in, but seller-only data and tools stay locked
+  // until an admin approves the application.
+  if (!isPending && user && isPendingSeller) {
+    const rejected = sellerStatus === "rejected";
+
+    return (
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-8">
+          <p className="text-sm font-medium text-[#15493A]">Seller Dashboard</p>
+          <h1 className="mt-2 text-3xl font-bold text-[#14201C]">
+            {rejected
+              ? "Seller Application Not Approved"
+              : "Seller Application Pending"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-[#5C6B65]">
+            {rejected
+              ? "Your seller application was reviewed and not approved. You can update and re-apply from the application page."
+              : "Your application is waiting for admin approval. Listing tools, orders and subscription features unlock once you are approved."}
+          </p>
+        </div>
+
+        <div
+          className={`rounded-2xl border p-6 ${
+            rejected
+              ? "border-rose-200 bg-rose-50"
+              : "border-[#E39A3B] bg-[#FFF9E8]"
+          }`}
+        >
+          <div className="flex items-start gap-4">
+            <span
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                rejected
+                  ? "bg-white text-rose-600 ring-1 ring-rose-200"
+                  : "bg-[#E39A3B] text-[#15493A]"
+              }`}
+            >
+              <Clock className="h-6 w-6" />
+            </span>
+
+            <div>
+              <h2 className="text-lg font-bold text-[#14201C]">
+                {rejected
+                  ? "Seller tools are locked"
+                  : "Application under review"}
+              </h2>
+              <p className="mt-1.5 text-sm leading-6 text-[#5C6B65]">
+                {rejected
+                  ? "As a buyer you can still browse listings. Re-submit your application if you would like another review."
+                  : "An admin will approve or reject your application. You can log in and browse BechaKena.com in the meantime."}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/become-seller"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#15493A] px-5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
+            >
+              {rejected ? "Re-apply as seller" : "View application status"}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/menu"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-5 text-sm font-bold text-[#14201C] transition hover:border-[#15493A]"
+            >
+              Browse listings
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl">
       {/* PAGE HEADER */}
       <div className="mb-8">
-        <p className="text-sm font-medium text-[#B92D24]">Vendor Dashboard</p>
+        <p className="text-sm font-medium text-[#15493A]">Seller Dashboard</p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#242424]">
-          Restaurant Overview
+        <h1 className="mt-2 text-3xl font-bold text-[#14201C]">
+          Seller Overview
         </h1>
 
-        <p className="mt-2 max-w-2xl text-[#77716C]">
-          Keep track of your menu items, incoming orders, and subscription plan.
+        <p className="mt-2 max-w-2xl text-[#5C6B65]">
+          Keep track of your listings, incoming orders, and subscription plan.
         </p>
       </div>
 
       {/* STATS (loading hole skeleton text) */}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          icon={Salad}
-          label="Total Menu Items"
+          icon={Tag}
+          label="Total Listings"
           value={loading ? "—" : stats.totalItems}
-          hint="Items in your menu"
+          hint="Items in your listings"
         />
         <StatCard
           icon={CheckCircle2}
-          label="Active Menu Items"
+          label="Active Listings"
           value={loading ? "—" : stats.activeItems}
-          hint="Approved and visible to customers"
+          hint="Approved and visible to buyers"
           tone="green"
         />
         <StatCard
@@ -150,8 +238,8 @@ const VendorDashboard = () => {
           value={loading ? "—" : plan?.premium ? "Premium" : "Free"}
           hint={
             plan?.premium
-              ? "Unlimited active menu items"
-              : "Max 3 active menu items"
+              ? "Unlimited active listings"
+              : "Max 3 active listings"
           }
           tone="dark"
         />
@@ -177,11 +265,11 @@ const VendorDashboard = () => {
           />
 
           <CountBars
-            title="Menu items by status"
+            title="Listings by status"
             data={[
               {
                 name: "Approved",
-                color: "#157F3D",
+                color: "#1D7A4C",
                 value: items.filter(
                   (i) => (i.status || "approved") === "approved",
                 ).length,
@@ -193,7 +281,7 @@ const VendorDashboard = () => {
               },
               {
                 name: "Rejected",
-                color: "#B92D24",
+                color: "#15493A",
                 value: items.filter((i) => i.status === "rejected").length,
               },
               {
@@ -208,7 +296,7 @@ const VendorDashboard = () => {
 
       {/* ============ LOADING NOTE ============ */}
       {loading && (
-        <p className="mt-4 flex items-center gap-2 text-sm text-[#A39A8F]">
+        <p className="mt-4 flex items-center gap-2 text-sm text-[#8A9691]">
           <Loader2 className="h-4 w-4 animate-spin" />
           Loading your latest numbers...
         </p>
@@ -218,39 +306,39 @@ const VendorDashboard = () => {
       <div className="mt-10 grid gap-5 sm:grid-cols-2">
         <Link
           href="/dashboard/vendor/add-menu-item"
-          className="group rounded-2xl border border-[#E9DDCA] bg-white p-6 transition hover:-translate-y-1 hover:border-[#B92D24] hover:shadow-lg"
+          className="group rounded-2xl border border-[#E3DCD0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#15493A] hover:shadow-lg"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FCE8E5] text-[#B92D24]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF5F2] text-[#15493A]">
             <PlusCircle className="h-6 w-6" />
           </div>
 
-          <h3 className="mt-5 font-bold text-[#242424]">Add Menu Item</h3>
+          <h3 className="mt-5 font-bold text-[#14201C]">Add Listing</h3>
 
-          <p className="mt-2 text-sm leading-6 text-[#77716C]">
-            Create a new item with name, category, price, location, and image.
+          <p className="mt-2 text-sm leading-6 text-[#5C6B65]">
+            Create a new listing with name, category, price, location, and image.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#B92D24]">
-            Add Item
+          <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#15493A]">
+            Add Listing
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
           </span>
         </Link>
 
         <Link
           href="/dashboard/vendor/orders"
-          className="group rounded-2xl border border-[#E9DDCA] bg-white p-6 transition hover:-translate-y-1 hover:border-[#B92D24] hover:shadow-lg"
+          className="group rounded-2xl border border-[#E3DCD0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#15493A] hover:shadow-lg"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5EDDF] text-[#242424]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F7F4EE] text-[#14201C]">
             <ShoppingBag className="h-6 w-6" />
           </div>
 
-          <h3 className="mt-5 font-bold text-[#242424]">Customer Orders</h3>
+          <h3 className="mt-5 font-bold text-[#14201C]">Buyer Orders</h3>
 
-          <p className="mt-2 text-sm leading-6 text-[#77716C]">
+          <p className="mt-2 text-sm leading-6 text-[#5C6B65]">
             Review incoming orders and accept or reject them in time.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#B92D24]">
+          <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#15493A]">
             View Orders
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
           </span>
@@ -259,19 +347,19 @@ const VendorDashboard = () => {
 
       {/* SUBSCRIPTION BANNER (Free plan er jonno — Premium hole hidden) */}
       {!loading && !plan?.premium && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFC107] bg-[#FFF9E8] p-6">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E39A3B] bg-[#FFF9E8] p-6">
           <div className="flex items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#FFC107] text-[#B92D24]">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#E39A3B] text-[#15493A]">
               <Crown className="h-6 w-6" />
             </span>
 
             <div>
-              <h3 className="font-bold text-[#242424]">
+              <h3 className="font-bold text-[#14201C]">
                 Upgrade to Premium
               </h3>
 
-              <p className="mt-1 text-sm text-[#77716C]">
-                Publish unlimited menu items, get a Premium badge, and featured
+              <p className="mt-1 text-sm text-[#5C6B65]">
+                Publish unlimited listings, get a Premium badge, and featured
                 placement on the homepage.
               </p>
             </div>
@@ -279,7 +367,7 @@ const VendorDashboard = () => {
 
           <Link
             href="/dashboard/vendor/subscription"
-            className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
           >
             View Plans
             <ArrowRight className="h-4 w-4" />
@@ -289,19 +377,19 @@ const VendorDashboard = () => {
 
       {/* PREMIUM CONFIRMATION (Premium already active hole) */}
       {!loading && plan?.premium && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFE3CD] bg-[#E9F7EF] p-6">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B5D4C8] bg-[#E8F6EE] p-6">
           <div className="flex items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#157F3D] text-white">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#1D7A4C] text-white">
               <Crown className="h-6 w-6" />
             </span>
 
             <div>
-              <h3 className="font-bold text-[#242424]">
+              <h3 className="font-bold text-[#14201C]">
                 You&apos;re on Premium
               </h3>
 
-              <p className="mt-1 text-sm text-[#77716C]">
-                Unlimited active menu items, the Premium badge and featured
+              <p className="mt-1 text-sm text-[#5C6B65]">
+                Unlimited active listings, the Premium badge and featured
                 placement are unlocked.
               </p>
             </div>
@@ -309,7 +397,7 @@ const VendorDashboard = () => {
 
           <Link
             href="/dashboard/vendor/subscription"
-            className="inline-flex items-center gap-2 rounded-full border border-[#157F3D] bg-white px-5 py-2.5 text-sm font-bold text-[#157F3D] transition hover:bg-[#E9F7EF]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#1D7A4C] bg-white px-5 py-2.5 text-sm font-bold text-[#1D7A4C] transition hover:bg-[#E8F6EE]"
           >
             Manage plan
             <ArrowRight className="h-4 w-4" />

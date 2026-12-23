@@ -1,1 +1,200 @@
 @import "tailwindcss";
+
+/* ============================================================
+   BECHAKENA.COM — DESIGN TOKENS
+   Deep forest green = trust & stability
+   Warm amber = good finds, friendly local deals
+   Warm paper = calm, editorial marketplace backdrop
+   ============================================================ */
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), var(--font-manrope), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  --color-brand-50: #eef5f2;
+  --color-brand-100: #d9e9e2;
+  --color-brand-200: #b5d4c8;
+  --color-brand-300: #86b8a6;
+  --color-brand-400: #569881;
+  --color-brand-500: #347b65;
+  --color-brand-600: #21614f;
+  --color-brand-700: #15493a;
+  --color-brand-800: #103a2f;
+  --color-brand-900: #0c2e25;
+
+  --color-accent-50: #fdf6ea;
+  --color-accent-100: #f9e9cd;
+  --color-accent-200: #f3d39c;
+  --color-accent-300: #ecb868;
+  --color-accent-400: #e39a3b;
+  --color-accent-500: #cf8126;
+  --color-accent-600: #ad661c;
+
+  --color-ink: #14201c;
+  --color-muted: #5c6b65;
+  --color-subtle: #8a9691;
+  --color-paper: #f7f4ee;
+  --color-paper-deep: #efe9de;
+  --color-line: #e3dcd0;
+  --color-line-soft: #efebe3;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-success: #1d7a4c;
+  --color-success-soft: #e8f6ee;
+
+  --shadow-card: 0 1px 2px rgba(20, 32, 28, 0.04),
+    0 18px 40px -24px rgba(20, 32, 28, 0.18);
+  --shadow-lift: 0 2px 4px rgba(20, 32, 28, 0.05),
+    0 26px 50px -22px rgba(20, 32, 28, 0.24);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-700);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-400);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-brand-700);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--color-brand-700);
+    color: #ffffff;
+    padding: 0.8rem 1.25rem;
+    box-shadow: 0 10px 24px -14px rgba(21, 73, 58, 0.65);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-brand-800);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background-color: #ffffff;
+    color: var(--color-ink);
+    padding: 0.8rem 1.25rem;
+    border: 1px solid var(--color-line);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-brand-300);
+    color: var(--color-brand-700);
+    background-color: var(--color-brand-50);
+  }
+
+  .btn-accent {
+    background-color: var(--color-accent-400);
+    color: var(--color-ink);
+    padding: 0.8rem 1.25rem;
+  }
+
+  .btn-accent:hover {
+    background-color: var(--color-accent-300);
+    transform: translateY(-1px);
+  }
+
+  .field {
+    height: 3rem;
+    width: 100%;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-line);
+    background-color: #ffffff;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-subtle);
+  }
+
+  .field:focus {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgba(52, 123, 101, 0.16);
+  }
+}

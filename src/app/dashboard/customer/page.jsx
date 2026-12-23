@@ -12,11 +12,11 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
-  Utensils,
+  ShoppingBag,
   ArrowRight,
   Loader2,
   AlertCircle,
-  Pizza,
+  Tag,
 } from "lucide-react";
 
 import StatCard from "../StatCard";
@@ -138,8 +138,8 @@ const CustomerDashboard = () => {
   if (loading || isPending) {
     return (
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-center py-32">
-        <Loader2 className="h-8 w-8 animate-spin text-[#B92D24]" />
-        <p className="mt-3 text-sm text-[#77716C]">Loading your orders...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[#15493A]" />
+        <p className="mt-3 text-sm text-[#5C6B65]">Loading your orders...</p>
       </div>
     );
   }
@@ -150,13 +150,13 @@ const CustomerDashboard = () => {
 
       {/* PAGE HEADER */}
       <div className="mb-8">
-        <p className="text-sm font-medium text-[#B92D24]">Customer Dashboard</p>
+        <p className="text-sm font-medium text-[#15493A]">Buyer Dashboard</p>
 
-        <h1 className="mt-2 text-3xl font-bold text-[#242424]">
+        <h1 className="mt-2 text-3xl font-bold text-[#14201C]">
           My Orders Overview
         </h1>
 
-        <p className="mt-2 max-w-2xl text-[#77716C]">
+        <p className="mt-2 max-w-2xl text-[#5C6B65]">
           Track the status of all your orders, from pending to delivered.
         </p>
       </div>
@@ -166,15 +166,15 @@ const CustomerDashboard = () => {
         <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
           <AlertCircle className="mx-auto h-10 w-10 text-rose-500" />
 
-          <h2 className="mt-3 font-bold text-[#242424]">
+          <h2 className="mt-3 font-bold text-[#14201C]">
             We couldn&apos;t load your orders
           </h2>
 
-          <p className="mt-2 text-sm text-[#77716C]">{error}</p>
+          <p className="mt-2 text-sm text-[#5C6B65]">{error}</p>
 
           <button
             onClick={() => window.location.reload()}
-            className="mt-5 rounded-lg bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+            className="mt-5 rounded-lg bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
           >
             Reload
           </button>
@@ -195,21 +195,21 @@ const CustomerDashboard = () => {
               icon={Clock}
               label="Pending Orders"
               value={counts.pending}
-              hint="Waiting for vendor approval"
+              hint="Waiting for seller approval"
               tone="amber"
             />
             <StatCard
               icon={CheckCircle2}
               label="Accepted Orders"
               value={counts.accepted}
-              hint="Confirmed by the vendor"
+              hint="Confirmed by the seller"
               tone="green"
             />
             <StatCard
               icon={XCircle}
               label="Rejected Orders"
               value={counts.rejected}
-              hint="Declined by the vendor"
+              hint="Declined by the seller"
               tone="dark"
             />
           </div>
@@ -233,43 +233,43 @@ const CustomerDashboard = () => {
           )}
 
           {/* ============ MY ORDERS SECTION ============ */}
-          <div className="mt-10 rounded-2xl border border-[#E9DDCA] bg-white p-6">
+          <div className="mt-10 rounded-2xl border border-[#E3DCD0] bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-[#242424]">My Orders</h2>
-                <p className="mt-1 text-sm text-[#77716C]">
+                <h2 className="text-lg font-bold text-[#14201C]">My Orders</h2>
+                <p className="mt-1 text-sm text-[#5C6B65]">
                   Your all order details will be here
                 </p>
               </div>
 
               <Link
                 href="/dashboard/customer/menu"
-                className="inline-flex items-center gap-2 rounded-full bg-[#B92D24] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#98231D]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#15493A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#103A2F]"
               >
-                <Utensils className="h-4 w-4" />
-                Order Something
+                <ShoppingBag className="h-4 w-4" />
+                Start Shopping
               </Link>
             </div>
 
             {/* ============ EMPTY STATE ============ */}
             {orders.length === 0 && (
-              <div className="mt-6 grid place-items-center rounded-xl border border-dashed border-[#E9DDCA] bg-[#FAF6EE] px-6 py-12 text-center">
+              <div className="mt-6 grid place-items-center rounded-xl border border-dashed border-[#E3DCD0] bg-[#F7F4EE] px-6 py-12 text-center">
                 <ClipboardList className="h-10 w-10 text-[#D9C9B0]" />
 
-                <p className="mt-4 text-sm font-semibold text-[#242424]">
+                <p className="mt-4 text-sm font-semibold text-[#14201C]">
                   No orders yet
                 </p>
 
-                <p className="mt-1 max-w-sm text-sm text-[#77716C]">
-                  Browse the menu and place your first order — it will appear
+                <p className="mt-1 max-w-sm text-sm text-[#5C6B65]">
+                  Browse listings and place your first order — it will appear
                   here right away.
                 </p>
 
                 <Link
                   href="/dashboard/customer/menu"
-                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#B92D24] transition hover:underline"
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#15493A] transition hover:underline"
                 >
-                  Browse Menu
+                  Browse Listings
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -277,7 +277,7 @@ const CustomerDashboard = () => {
 
             {/* ============ ORDER LIST ============ */}
             {orders.length > 0 && (
-              <ul className="mt-6 divide-y divide-[#EDE3D9]">
+              <ul className="mt-6 divide-y divide-[#EFEBE3]">
                 {orders.map((order) => {
                   const status = order.status || "pending";
                   const badgeStyle =
@@ -289,7 +289,7 @@ const CustomerDashboard = () => {
                       className="flex flex-wrap items-center gap-4 py-4"
                     >
                       {/* Thumbnail */}
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#FAF6EE]">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F7F4EE]">
                         {order.itemImage ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -299,7 +299,7 @@ const CustomerDashboard = () => {
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">
-                            <Pizza className="h-6 w-6 text-[#B92D24]/50" />
+                            <Tag className="h-6 w-6 text-[#15493A]/50" />
                           </div>
                         )}
                       </div>
@@ -307,20 +307,20 @@ const CustomerDashboard = () => {
                       {/* Order info */}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-2">
-                          <h3 className="truncate font-bold text-[#242424]">
+                          <h3 className="truncate font-bold text-[#14201C]">
                             {order.itemName}
                           </h3>
 
-                          <span className="text-sm font-semibold text-[#77716C]">
+                          <span className="text-sm font-semibold text-[#5C6B65]">
                             × {order.quantity || 1}
                           </span>
 
-                          <span className="text-sm font-extrabold text-[#B92D24]">
+                          <span className="text-sm font-extrabold text-[#15493A]">
                             ${Number(order.total || 0).toFixed(2)}
                           </span>
                         </div>
 
-                        <p className="mt-1 text-xs text-[#A39A8F]">
+                        <p className="mt-1 text-xs text-[#8A9691]">
                           {order.createdAt &&
                             new Date(order.createdAt).toLocaleDateString(
                               "en-GB",
@@ -331,17 +331,17 @@ const CustomerDashboard = () => {
                               },
                             )}
                           {order.vendorName || order.vendorEmail
-                            ? ` · Vendor: ${order.vendorName || order.vendorEmail}`
+                            ? ` · Seller: ${order.vendorName || order.vendorEmail}`
                             : ""}
                         </p>
 
                         {/* Delivery info (doc: delivery date + address) */}
                         {(order.deliveryDate || order.deliveryAddress) && (
-                          <p className="mt-1 text-xs text-[#77716C]">
+                          <p className="mt-1 text-xs text-[#5C6B65]">
                             {order.deliveryDate && (
                               <span>
                                 Delivery:{" "}
-                                <span className="font-semibold text-[#242424]">
+                                <span className="font-semibold text-[#14201C]">
                                   {order.deliveryDate}
                                 </span>
                               </span>
@@ -368,7 +368,7 @@ const CustomerDashboard = () => {
                           type="button"
                           onClick={() => handleCancel(order)}
                           disabled={cancellingId === order._id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DDCA] px-4 py-1.5 text-xs font-bold text-[#B92D24] transition hover:border-[#B92D24] hover:bg-[#FCE8E5] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E3DCD0] px-4 py-1.5 text-xs font-bold text-[#15493A] transition hover:border-[#15493A] hover:bg-[#EEF5F2] disabled:opacity-50"
                         >
                           {cancellingId === order._id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />

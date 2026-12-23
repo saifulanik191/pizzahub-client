@@ -35,24 +35,24 @@ const PLANS = {
     name: "Free",
     price: "$0",
     period: "/ forever",
-    description: "For the neighborhood shop getting started.",
+    description: "For the neighborhood seller getting started.",
     features: [
-      "Up to 3 active menu items",
-      "Vendor dashboard",
+      "Up to 3 active listings",
+      "Seller dashboard",
       "Order management",
     ],
   },
   premium: {
     id: "premium",
-    label: "The Full Oven",
+    label: "The Growth Plan",
     name: "Premium",
     price: "$19",
     period: "/ month",
-    description: "For the shop ready to serve a little more.",
+    description: "For the seller ready to reach a little more.",
     features: [
-      "Unlimited active menu items",
-      "Premium vendor badge",
-      "Featured menu placement",
+      "Unlimited active listings",
+      "Premium seller badge",
+      "Featured listing placement",
       "Everything in Free",
     ],
   },
@@ -192,23 +192,23 @@ const SubscriptionPage = () => {
       {/* ============ PAGE HEADER (same pattern as the other pages) ============ */}
       <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B92D24]">
-            Your Pizzeria
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#15493A]">
+            Seller Hub
           </p>
 
-          <h1 className="mt-3 font-serif text-4xl font-bold text-[#242424] sm:text-5xl">
+          <h1 className="mt-3 font-serif text-4xl font-bold text-[#14201C] sm:text-5xl">
             Subscription
           </h1>
 
-          <p className="mt-2 text-[#77716C]">
-            Here&apos;s what&apos;s happening at your shop today.
+          <p className="mt-2 text-[#5C6B65]">
+            Here&apos;s what&apos;s happening with your seller plan today.
           </p>
         </div>
 
         {/* NOTE: there is no profile page yet — this goes to /dashboard */}
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E9DDCA] bg-white px-5 py-3 text-sm font-bold text-[#242424] shadow-sm transition hover:border-[#B92D24] hover:text-[#B92D24]"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E3DCD0] bg-white px-5 py-3 text-sm font-bold text-[#14201C] shadow-sm transition hover:border-[#15493A] hover:text-[#15493A]"
         >
           <Settings className="h-4 w-4" />
           Edit profile
@@ -217,52 +217,52 @@ const SubscriptionPage = () => {
 
       {/* ============ SECTION INTRO ============ */}
       <div className="mx-auto mb-8 max-w-2xl text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B92D24]">
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#15493A]">
           Plans that rise with you
         </p>
 
-        <h2 className="mt-4 font-serif text-4xl font-bold text-[#242424] sm:text-5xl">
-          Make room for <em className="italic text-[#B92D24]">more.</em>
+        <h2 className="mt-4 font-serif text-4xl font-bold text-[#14201C] sm:text-5xl">
+          Make room for <em className="italic text-[#15493A]">more.</em>
         </h2>
 
-        <p className="mt-3 text-[#77716C]">
-          Choose a plan that fits your shop. Payments are handled securely by
+        <p className="mt-3 text-[#5C6B65]">
+          Choose a plan that fits your store. Payments are handled securely by
           Stripe Checkout.
         </p>
       </div>
 
       {/* ============ STATUS ERROR ============ */}
       {error && (
-        <div className="mb-6 rounded-xl border border-[#F3C9C6] bg-[#FCE8E5] px-4 py-3 text-sm font-medium text-[#B92D24]">
+        <div className="mb-6 rounded-xl border border-[#FECACA] bg-[#EEF5F2] px-4 py-3 text-sm font-medium text-[#15493A]">
           {error}
         </div>
       )}
 
       {/* ============ CURRENT PLAN SUMMARY ============ */}
       <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DDCA] bg-white px-4 py-2 text-sm font-bold text-[#242424]">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-4 py-2 text-sm font-bold text-[#14201C]">
           <Crown
-            className={`h-4 w-4 ${isPremium ? "text-[#B07C00]" : "text-[#A39A8F]"}`}
+            className={`h-4 w-4 ${isPremium ? "text-[#AD661C]" : "text-[#8A9691]"}`}
           />
           Current plan:{" "}
-          <span className={isPremium ? "text-[#B92D24]" : "text-[#77716C]"}>
+          <span className={isPremium ? "text-[#15493A]" : "text-[#5C6B65]"}>
             {loading ? "Loading..." : isPremium ? "Premium" : "Free"}
           </span>
         </span>
 
         {isPremium && status?.subscriptionStatus && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DDCA] bg-white px-4 py-2 text-sm text-[#77716C]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-4 py-2 text-sm text-[#5C6B65]">
             Stripe status:{" "}
-            <span className="font-bold text-[#242424]">
+            <span className="font-bold text-[#14201C]">
               {status.subscriptionStatus}
             </span>
           </span>
         )}
 
         {isPremium && renewLabel && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DDCA] bg-white px-4 py-2 text-sm text-[#77716C]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-4 py-2 text-sm text-[#5C6B65]">
             Renews on{" "}
-            <span className="font-bold text-[#242424]">{renewLabel}</span>
+            <span className="font-bold text-[#14201C]">{renewLabel}</span>
           </span>
         )}
       </div>
@@ -270,32 +270,32 @@ const SubscriptionPage = () => {
       {/* ============ PLAN CARDS ============ */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* ---------- THE STARTER (FREE) ---------- */}
-        <div className="flex flex-col rounded-2xl border border-[#E9DDCA] bg-white p-7 shadow-sm sm:p-8">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B92D24]">
+        <div className="flex flex-col rounded-2xl border border-[#E3DCD0] bg-white p-7 shadow-sm sm:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#15493A]">
             {PLANS.free.label}
           </p>
 
-          <h3 className="mt-4 font-serif text-4xl font-bold text-[#242424]">
+          <h3 className="mt-4 font-serif text-4xl font-bold text-[#14201C]">
             {PLANS.free.name}
           </h3>
 
           <p className="mt-4 flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold text-[#242424]">
+            <span className="text-4xl font-extrabold text-[#14201C]">
               {PLANS.free.price}
             </span>
-            <span className="text-sm text-[#A39A8F]">{PLANS.free.period}</span>
+            <span className="text-sm text-[#8A9691]">{PLANS.free.period}</span>
           </p>
 
-          <p className="mt-1 text-sm text-[#77716C]">
+          <p className="mt-1 text-sm text-[#5C6B65]">
             {PLANS.free.description}
           </p>
 
           <ul className="mt-6 flex-1 space-y-4">
             {PLANS.free.features.map((feature) => (
               <li key={feature} className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#157F3D]" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1D7A4C]" />
 
-                <span className="text-sm leading-6 text-[#242424]">
+                <span className="text-sm leading-6 text-[#14201C]">
                   {feature}
                 </span>
               </li>
@@ -307,7 +307,7 @@ const SubscriptionPage = () => {
             <button
               type="button"
               disabled
-              className="mt-7 w-full rounded-lg border border-[#E9DDCA] bg-white px-5 py-3.5 text-sm font-bold text-[#A39A8F]"
+              className="mt-7 w-full rounded-lg border border-[#E3DCD0] bg-white px-5 py-3.5 text-sm font-bold text-[#8A9691]"
             >
               {loading ? "Loading..." : "Current plan"}
             </button>
@@ -316,17 +316,17 @@ const SubscriptionPage = () => {
               type="button"
               onClick={handleCancelSubscription}
               disabled={cancelling}
-              className="mt-7 w-full rounded-lg border border-[#E9DDCA] bg-white px-5 py-3.5 text-sm font-bold text-[#242424] transition hover:border-[#B92D24] hover:text-[#B92D24] disabled:opacity-60"
+              className="mt-7 w-full rounded-lg border border-[#E3DCD0] bg-white px-5 py-3.5 text-sm font-bold text-[#14201C] transition hover:border-[#15493A] hover:text-[#15493A] disabled:opacity-60"
             >
               {cancelling ? "Cancelling..." : "Cancel subscription & downgrade"}
             </button>
           )}
         </div>
 
-        {/* ---------- THE FULL OVEN (PREMIUM) ---------- */}
-        <div className="relative flex flex-col rounded-2xl bg-[#B92D24] p-7 text-white shadow-lg sm:p-8">
+        {/* ---------- PREMIUM PLAN ---------- */}
+        <div className="relative flex flex-col rounded-2xl bg-[#15493A] p-7 text-white shadow-lg sm:p-8">
           {/* MOST POPULAR BADGE */}
-          <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#FFC107] px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-[#B92D24]">
+          <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#E39A3B] px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-[#15493A]">
             <Sparkles className="h-3.5 w-3.5" />
             Most Popular
           </span>
@@ -374,7 +374,7 @@ const SubscriptionPage = () => {
                 <button
                   type="submit"
                   disabled={startingCheckout}
-                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FAF6EE] px-5 py-3.5 text-sm font-bold text-[#B92D24] transition hover:bg-white disabled:opacity-60"
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#F7F4EE] px-5 py-3.5 text-sm font-bold text-[#15493A] transition hover:bg-white disabled:opacity-60"
                 >
                   {startingCheckout ? (
                     <>
@@ -406,7 +406,7 @@ const SubscriptionPage = () => {
               </button>
 
               <p className="mt-4 text-center text-xs text-[#FFD9D6]">
-                You&apos;re on Premium — unlimited menu items unlocked.
+                You&apos;re on Premium — unlimited listings unlocked.
               </p>
             </>
           )}
@@ -414,13 +414,13 @@ const SubscriptionPage = () => {
       </div>
 
       {/* ============ FAQ / NOTE ============ */}
-      <div className="mt-8 rounded-2xl border border-[#E9DDCA] bg-white p-6 text-sm text-[#77716C] shadow-sm">
+      <div className="mt-8 rounded-2xl border border-[#E3DCD0] bg-white p-6 text-sm text-[#5C6B65] shadow-sm">
         <p>
-          <span className="font-bold text-[#242424]">How it works:</span> you
+          <span className="font-bold text-[#14201C]">How it works:</span> you
           are sent to Stripe&apos;s hosted checkout page. After payment, our
           server retrieves the session from Stripe, saves the transaction and
           only then unlocks Premium — the redirect alone never activates it.
-          Free plan keeps up to 3 active menu items.
+          Free plan keeps up to 3 active listings.
         </p>
       </div>
     </div>
