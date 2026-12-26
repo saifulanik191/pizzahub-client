@@ -1,7 +1,8 @@
 // ============================================================
 // BROWSE LISTINGS PAGE — BECHAKENA.COM
-// Server-fetches the existing public /menu-items endpoint and
-// delegates tabs, search, filters and cards to MenuGrid.
+// Server-fetches approved, publicly visible listings from the
+// canonical /listings endpoint and delegates tabs, search, filters
+// and cards to MenuGrid.
 // If the API server (localhost:8000) is offline, a friendly
 // error state is shown instead of crashing.
 // ============================================================
@@ -11,20 +12,19 @@ import { Suspense } from "react";
 import { AlertTriangle, RefreshCw, Search } from "lucide-react";
 
 import MenuGrid from "../components/menu/MenuGrid";
+import ListingGridSkeleton from "../components/listings/ListingCardSkeleton";
+import { getPublicListings } from "../lib/marketplace";
 
-const SERVER_URL =
-  process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
+export const metadata = {
+  title: "Browse Listings",
+  description:
+    "Browse approved new and used product listings from local sellers on BechaKena.com — search, filter and find your next favourite thing.",
+};
 
-async function getMenuItems() {
+async function loadListings() {
   try {
-    const res = await fetch(`${SERVER_URL}/menu-items`, {
-      cache: "no-store",
-    });
-
-    if (!res.ok) throw new Error("Failed to load listings. Try again.");
-
-    const data = await res.json();
-    return { items: Array.isArray(data) ? data : [], error: "" };
+    const items = await getPublicListings();
+    return { items, error: "" };
   } catch (err) {
     // Re-throw Next's dynamic-render signal so the page is not cached at build.
     if (String(err?.message || "").includes("Dynamic server usage")) throw err;
@@ -35,7 +35,7 @@ async function getMenuItems() {
 }
 
 export default async function MenuListingPage() {
-  const { items, error } = await getMenuItems();
+  const { items, error } = await loadListings();
 
   return (
     <div className="min-h-screen bg-paper py-10 text-ink sm:py-14">
@@ -44,7 +44,7 @@ export default async function MenuListingPage() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow justify-center">
             <Search aria-hidden="true" className="h-3.5 w-3.5" />
-            Browse listings
+            Browse Listings
           </p>
 
           <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-[-0.04em] text-ink sm:text-5xl">
@@ -81,7 +81,7 @@ export default async function MenuListingPage() {
               reload this page to see the latest listings.
             </p>
 
-            <Link href="/menu" className="btn btn-primary mt-6 h-11 px-5">
+            <Link href="/alllisting" className="btn btn-primary mt-6 h-11 px-5">
               <RefreshCw aria-hidden="true" className="h-4 w-4" />
               Try again
             </Link>
@@ -94,13 +94,11 @@ export default async function MenuListingPage() {
         <div className="mt-9">
           <Suspense
             fallback={
-              <div className="container-page grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-80 animate-pulse rounded-3xl border border-line bg-white"
-                  />
-                ))}
+              <div className="container-page">
+                <ListingGridSkeleton
+                  count={8}
+                  gridClassName="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6"
+                />
               </div>
             }
           >
@@ -114,10 +112,10 @@ export default async function MenuListingPage() {
         <p className="container-page mt-8 text-center text-sm text-muted">
           Have something to sell?{" "}
           <Link
-            href="/dashboard/vendor/add-menu-item"
+            href="/signup"
             className="font-bold text-brand-700 underline-offset-4 hover:underline"
           >
-            Create your first listing
+            Start selling on BechaKena.com
           </Link>
         </p>
       )}

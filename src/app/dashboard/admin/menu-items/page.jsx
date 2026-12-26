@@ -1,32 +1,50 @@
 "use client";
 
 // ============================================================
-// ADMIN — MANAGE LISTINGS
-// GET /admin/menu-items?search=&status=&category=
-// Actions:
-//   - Pending items  -> Approve / Reject
-//   - Approved items -> Reject / Mark inactive (unpublish)
-//   - Rejected / Inactive -> Approve (re-publish)
-//   - Delete inappropriate listings
+// ADMIN — MANAGE LISTINGS (Phase 08)
+// GET    /admin/menu-items?search=&status=&category=&featured=&condition=&sort=
+// PATCH  /admin/menu-items/:id/status   { status?, isFeatured? }
+// DELETE /admin/menu-items/:id          (remove inappropriate listings)
 // New seller listings arrive as "pending" and must be approved here
 // before they appear in public Browse Listings.
 // ============================================================
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import toast, { Toaster } from "react-hot-toast";
 import {
   Check,
-  Loader2,
+  Eye,
+  EyeOff,
+  MapPin,
+  Star,
   Tag,
-  Search,
   Trash2,
   X,
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
 
+import {
+  AdminHeader,
+  ConfirmModal,
+  EmptyState,
+  ErrorBanner,
+  FilterSelect,
+  InfoItem,
+  Modal,
+  SearchField,
+  Spinner,
+  TableSkeleton,
+  secondaryButton,
+  tableCardClass,
+} from "@/app/components/admin/AdminUI";
+import {
+  adminFetch,
+  formatDate,
+  formatDateTime,
+  useAdminData,
+  useDebouncedValue,
+} from "@/app/lib/admin";
 import { authClient } from "@/app/lib/auth-client";
-
-const SERVER_URL =
-  process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
+import { formatTaka } from "@/app/lib/currency";
 
 const STATUS_STYLES = {
   pending: "bg-amber-50 text-amber-700 ring-amber-100",
@@ -35,311 +53,294 @@ const STATUS_STYLES = {
   inactive: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
-const formatDate = (value) => {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+const CONDITION_LABELS = {
+  new: "New",
+  like_new: "Like new",
+  used: "Used",
+  refurbished: "Refurbished",
 };
 
-const ManageMenuItemsPage = () => {
+const ManageListingsPage = () => {
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const enabled = Boolean(user) && !isPending;
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
+  const [condition, setCondition] = useState("");
+  const [featured, setFeatured] = useState("");
+  const [sort, setSort] = useState("");
 
-  const [actingId, setActingId] = useState(null); // ki hocche seta
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const query = useMemo(() => {
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+    if (status) params.set("status", status);
+    if (category) params.set("category", category);
+    if (condition) params.set("condition", condition);
+    if (featured === "featured") params.set("featured", "true");
+    if (featured === "regular") params.set("featured", "false");
+    if (sort) params.set("sort", sort);
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+  }, [debouncedSearch, status, category, condition, featured, sort]);
 
-  // ============ FETCH ITEMS ============
-  useEffect(() => {
-    if (isPending) return;
-    if (!user) return;
+  const { data, loading, error, reload } = useAdminData(
+    `/admin/menu-items${query}`,
+    { enabled },
+  );
+  const items = Array.isArray(data) ? data : [];
 
-    let cancelled = false;
+  const { data: categoryData } = useAdminData("/admin/categories", {
+    enabled,
+  });
+  const categories = Array.isArray(categoryData)
+    ? categoryData.map((row) => row.name).filter(Boolean)
+    : [];
 
-    const fetchItems = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  // { id, kind } of the listing currently being acted on
+  const [acting, setActing] = useState(null);
+  const [detailId, setDetailId] = useState(null);
+  const [removing, setRemoving] = useState({
+    open: false,
+    item: null,
+    loading: false,
+    error: "",
+  });
 
-        const { data: tokenData, error: tokenError } = await authClient.token();
-        if (tokenError || !tokenData?.token) {
-          throw new Error("Authentication required. Please login again.");
-        }
+  const detailItem = items.find((row) => row._id === detailId) || null;
 
-        const params = new URLSearchParams();
-        if (search.trim()) params.set("search", search.trim());
-        if (status) params.set("status", status);
-        if (category) params.set("category", category);
-
-        const query = params.toString();
-        const res = await fetch(
-          `${SERVER_URL}/admin/menu-items${query ? `?${query}` : ""}`,
-          {
-            headers: { Authorization: `Bearer ${tokenData.token}` },
-            cache: "no-store",
-          },
-        );
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Failed to fetch items");
-
-        if (!cancelled) setItems(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Admin Menu Items Fetch Error:", err);
-        if (cancelled) return;
-
-        if (err instanceof TypeError || String(err.message).includes("fetch")) {
-          setError(
-            "Can't reach the server — run 'node index.js' in bechakena-server.",
-          );
-        } else {
-          setError(err.message);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    const timer = setTimeout(fetchItems, search ? 300 : 0);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [user, isPending, search, status, category]);
-
-  // Category list (items thekei derive)
-  const categories = [...new Set(items.map((i) => i.category).filter(Boolean))];
-  const pendingCount = items.filter((i) => i.status === "pending").length;
+  const isBusy = (id, kind) =>
+    acting?.id === id && (!kind || acting.kind === kind);
 
   // ============ STATUS CHANGE (approve / reject / inactive) ============
   const handleStatus = async (item, nextStatus) => {
-    if (actingId) return;
-    setActingId(item._id);
+    if (acting) return;
+    setActing({ id: item._id, kind: "status" });
 
     const toastId = toast.loading(
       nextStatus === "approved"
-        ? "Approving item..."
+        ? "Approving listing..."
         : nextStatus === "rejected"
-          ? "Rejecting item..."
-          : "Updating item...",
+          ? "Rejecting listing..."
+          : "Updating listing...",
     );
 
     try {
-      const { data: tokenData, error: tokenError } = await authClient.token();
-      if (tokenError || !tokenData?.token) {
-        throw new Error("Authentication required. Please login again.");
-      }
-
-      const res = await fetch(
-        `${SERVER_URL}/admin/menu-items/${item._id}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${tokenData.token}`,
-          },
-          body: JSON.stringify({ status: nextStatus }),
-        },
-      );
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to update status");
-
-      setItems((prev) =>
-        prev.map((row) =>
-          row._id === item._id
-            ? { ...row, status: nextStatus, reviewedAt: new Date().toISOString() }
-            : row,
-        ),
-      );
+      await adminFetch(`/admin/menu-items/${item._id}/status`, {
+        method: "PATCH",
+        body: { status: nextStatus },
+      });
 
       toast.success(
         nextStatus === "approved"
-          ? `"${item.name}" is live in Browse Listings!`
+          ? `"${item.name}" is now live in Browse Listings.`
           : nextStatus === "rejected"
             ? `"${item.name}" rejected.`
-            : `"${item.name}" updated.`,
+            : `"${item.name}" unpublished.`,
         { id: toastId },
       );
+      reload();
     } catch (err) {
-      console.error("Status Update Error:", err);
-      toast.error(err.message || "Something went wrong", { id: toastId });
+      console.error("Listing status update failed:", err);
+      toast.error(err.message || "Could not update listing status.", {
+        id: toastId,
+      });
     } finally {
-      setActingId(null);
+      setActing(null);
     }
   };
 
-  // ============ DELETE (inappropriate item) ============
-  const handleDelete = async (item) => {
-    if (actingId) return;
-    setActingId(item._id);
-
-    const toastId = toast.loading("Deleting item...");
+  // ============ FEATURE / UNFEATURE ============
+  const handleFeature = async (item) => {
+    if (acting) return;
+    setActing({ id: item._id, kind: "feature" });
+    const next = !item.isFeatured;
+    const toastId = toast.loading(
+      next ? "Featuring listing..." : "Removing from featured...",
+    );
 
     try {
-      const { data: tokenData, error: tokenError } = await authClient.token();
-      if (tokenError || !tokenData?.token) {
-        throw new Error("Authentication required. Please login again.");
-      }
-
-      const res = await fetch(`${SERVER_URL}/admin/menu-items/${item._id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${tokenData.token}` },
+      await adminFetch(`/admin/menu-items/${item._id}/status`, {
+        method: "PATCH",
+        body: { isFeatured: next },
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "Failed to delete item");
-
-      setItems((prev) => prev.filter((row) => row._id !== item._id));
-      setConfirmDeleteId(null);
-      toast.success(`"${item.name}" deleted.`, { id: toastId });
+      toast.success(
+        next
+          ? `"${item.name}" is now featured.`
+          : `"${item.name}" removed from featured.`,
+        { id: toastId },
+      );
+      reload();
     } catch (err) {
-      console.error("Delete Error:", err);
-      toast.error(err.message || "Something went wrong", { id: toastId });
+      console.error("Listing feature update failed:", err);
+      toast.error(err.message || "Could not update featured state.", {
+        id: toastId,
+      });
     } finally {
-      setActingId(null);
+      setActing(null);
     }
   };
+
+  // ============ DELETE (remove inappropriate listing) ============
+  const askDelete = (item) =>
+    setRemoving({ open: true, item, loading: false, error: "" });
+
+  const closeDelete = () => {
+    if (removing.loading) return;
+    setRemoving({ open: false, item: null, loading: false, error: "" });
+  };
+
+  const handleDelete = async () => {
+    if (!removing.item || removing.loading) return;
+    setRemoving((prev) => ({ ...prev, loading: true, error: "" }));
+    const toastId = toast.loading("Removing listing...");
+
+    try {
+      await adminFetch(`/admin/menu-items/${removing.item._id}`, {
+        method: "DELETE",
+      });
+      toast.success(`"${removing.item.name}" was removed.`, { id: toastId });
+      if (detailId === removing.item._id) setDetailId(null);
+      setRemoving({ open: false, item: null, loading: false, error: "" });
+      reload();
+    } catch (err) {
+      console.error("Listing delete failed:", err);
+      const message = err.message || "Could not remove this listing.";
+      setRemoving((prev) => ({ ...prev, loading: false, error: message }));
+      toast.error(message, { id: toastId });
+    }
+  };
+
+  const hasFilters = Boolean(
+    search || status || category || condition || featured || sort,
+  );
 
   return (
     <div className="mx-auto max-w-7xl">
-      <Toaster position="top-center" />
+      <Toaster position="top-right" />
 
-      {/* PAGE HEADER */}
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-[#15493A]">Admin Dashboard</p>
+      <AdminHeader
+        title="Manage Listings"
+        description="Review pending submissions, approve or reject listings, feature or unfeature them and remove inappropriate items from the marketplace."
+      >
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-4 py-2 text-xs font-bold text-[#5C6B65]">
+          <Tag aria-hidden="true" className="h-3.5 w-3.5" />
+          {loading
+            ? "Loading..."
+            : `Showing ${items.length} ${items.length === 1 ? "listing" : "listings"}`}
+        </span>
+      </AdminHeader>
 
-          <h1 className="mt-2 text-3xl font-bold text-[#14201C]">
-            Manage Listings
-          </h1>
+      {error && <ErrorBanner message={error} onRetry={reload} />}
 
-          <p className="mt-2 max-w-2xl text-[#5C6B65]">
-            Review pending submissions, approve or reject them, and remove
-            inappropriate items from the platform.
-          </p>
-        </div>
+      {/* FILTERS */}
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center">
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder="Search title, seller, category or location..."
+        />
 
-        {pendingCount > 0 && (
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF9E8] px-4 py-2 text-xs font-bold text-[#AD661C] ring-1 ring-[#F0E0BC]">
-            {pendingCount} pending review
-          </span>
-        )}
-      </div>
-
-      {/* ============ ERROR STATE ============ */}
-      {error && (
-        <div className="mb-6 rounded-xl border border-[#FECACA] bg-[#EEF5F2] px-4 py-3 text-sm font-medium text-[#15493A]">
-          {error}
-        </div>
-      )}
-
-      {/* ============ FILTERS ============ */}
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A9691]" />
-
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by item or seller name..."
-            className="h-12 w-full rounded-xl border border-[#E3DCD0] bg-white pl-11 pr-4 text-sm text-[#14201C] outline-none transition focus:border-[#15493A]"
-          />
-        </div>
-
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-12 rounded-xl border border-[#E3DCD0] bg-white px-4 text-sm font-bold text-[#14201C] outline-none transition focus:border-[#15493A]"
-        >
+        <FilterSelect value={status} onChange={setStatus} label="Filter by status">
           <option value="">All statuses</option>
-          <option value="pending">Pending</option>
+          <option value="pending">Pending review</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
           <option value="inactive">Inactive</option>
-        </select>
+        </FilterSelect>
 
-        <select
+        <FilterSelect
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="h-12 rounded-xl border border-[#E3DCD0] bg-white px-4 text-sm font-bold text-[#14201C] outline-none transition focus:border-[#15493A]"
+          onChange={setCategory}
+          label="Filter by category"
         >
           <option value="">All categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
+          {categories.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
-        </select>
+        </FilterSelect>
+
+        <FilterSelect
+          value={condition}
+          onChange={setCondition}
+          label="Filter by condition"
+        >
+          <option value="">Any condition</option>
+          <option value="new">New</option>
+          <option value="like_new">Like new</option>
+          <option value="used">Used</option>
+          <option value="refurbished">Refurbished</option>
+        </FilterSelect>
+
+        <FilterSelect
+          value={featured}
+          onChange={setFeatured}
+          label="Filter by featured state"
+        >
+          <option value="">Featured &amp; regular</option>
+          <option value="featured">Featured only</option>
+          <option value="regular">Regular only</option>
+        </FilterSelect>
+
+        <FilterSelect value={sort} onChange={setSort} label="Sort listings">
+          <option value="">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="featured">Featured first</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="title_asc">Title: A to Z</option>
+          <option value="title_desc">Title: Z to A</option>
+          <option value="views">Most viewed</option>
+        </FilterSelect>
       </div>
 
-      {/* ============ LOADING ============ */}
-      {loading && (
-        <p className="flex items-center gap-2 text-sm text-[#8A9691]">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Loading listings...
-        </p>
-      )}
-
-      {/* ============ EMPTY STATE ============ */}
-      {!loading && !error && items.length === 0 && (
-        <div className="rounded-2xl border border-[#E3DCD0] bg-white p-10 text-center shadow-sm">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#F7F4EE] text-[#15493A]">
-            <Tag className="h-6 w-6" />
-          </span>
-
-          <h3 className="mt-4 font-serif text-2xl font-bold text-[#14201C]">
-            No listings found
-          </h3>
-
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#5C6B65]">
-            {search || status || category
-              ? "Try different search or filter values."
-              : "Seller submissions will appear here for review."}
-          </p>
-        </div>
-      )}
-
-      {/* ============ ITEMS TABLE ============ */}
-      {!loading && items.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-[#E3DCD0] bg-white shadow-sm">
+      {loading ? (
+        <TableSkeleton rows={6} cols={7} />
+      ) : !error && items.length === 0 ? (
+        <EmptyState
+          icon={Tag}
+          title="No listings found"
+          description={
+            hasFilters
+              ? "Try a different search term or clear some filters."
+              : "Seller submissions will appear here for review."
+          }
+        />
+      ) : items.length > 0 ? (
+        <div className={tableCardClass}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-[#E3DCD0] bg-[#F7F4EE] text-[11px] uppercase tracking-wide text-[#5C6B65]">
                 <tr>
-                  <th className="px-5 py-4 font-bold">Item</th>
-                  <th className="px-5 py-4 font-bold">Seller</th>
-                  <th className="px-5 py-4 font-bold">Price</th>
-                  <th className="px-5 py-4 font-bold">Status</th>
-                  <th className="px-5 py-4 font-bold">Submitted</th>
-                  <th className="px-5 py-4 text-right font-bold">Actions</th>
+                  <th className="px-4 py-4 font-bold">Listing</th>
+                  <th className="px-4 py-4 font-bold">Seller</th>
+                  <th className="px-4 py-4 font-bold">Price</th>
+                  <th className="px-4 py-4 font-bold">Status</th>
+                  <th className="px-4 py-4 font-bold">Featured</th>
+                  <th className="px-4 py-4 font-bold">Submitted</th>
+                  <th className="px-4 py-4 text-right font-bold">Actions</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-[#EFEBE3]">
                 {items.map((item) => {
                   const current = item.status || "approved";
-                  const busy = actingId === item._id;
+                  const busy = acting?.id === item._id;
 
                   return (
-                    <tr key={item._id} className="align-top">
-                      {/* ITEM */}
-                      <td className="px-5 py-4">
+                    <tr
+                      key={item._id}
+                      className={`align-top ${busy ? "bg-[#FBFAF8]" : ""}`}
+                    >
+                      {/* LISTING */}
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F7F4EE]">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F7F4EE]">
                             {item.imageUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
@@ -348,133 +349,167 @@ const ManageMenuItemsPage = () => {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <Tag className="mx-auto mt-3 h-6 w-6 text-[#21614F]/40" />
+                              <Tag
+                                aria-hidden="true"
+                                className="mx-auto mt-3 h-6 w-6 text-[#15493A]/40"
+                              />
                             )}
                           </div>
 
-                          <div>
-                            <p className="font-bold text-[#14201C]">
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => setDetailId(item._id)}
+                              title={item.name}
+                              className="line-clamp-2 max-w-[150px] text-left font-bold text-[#14201C] hover:underline"
+                            >
                               {item.name}
-                            </p>
+                            </button>
 
                             <p className="mt-0.5 text-xs text-[#5C6B65]">
-                              {item.category || "Others"}
+                              {item.category || "Others"} ·{" "}
+                              {CONDITION_LABELS[item.condition] ||
+                                item.condition ||
+                                "Used"}
                               {item.location ? ` · ${item.location}` : ""}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-[#8A9691]">
+                              {item.views ?? 0} views
                             </p>
                           </div>
                         </div>
                       </td>
 
                       {/* SELLER */}
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-[#14201C]">
-                          {item.vendorName || "Seller"}
+                      <td className="px-4 py-4">
+                        <p className="max-w-[130px] truncate font-semibold text-[#14201C]" title={item.sellerName || item.vendorName || "Seller"}>
+                          {item.sellerName || item.vendorName || "Seller"}
                         </p>
-
-                        <p className="mt-0.5 text-xs text-[#5C6B65]">
-                          {item.vendorEmail || "—"}
+                        <p className="mt-0.5 max-w-[130px] truncate text-xs text-[#5C6B65]" title={item.sellerEmail || item.vendorEmail || ""}>
+                          {item.sellerEmail || item.vendorEmail || "—"}
                         </p>
                       </td>
 
                       {/* PRICE */}
-                      <td className="px-5 py-4 font-bold text-[#14201C]">
-                        ${Number(item.price || 0).toFixed(2)}
+                      <td className="whitespace-nowrap px-4 py-4 font-bold text-[#14201C]">
+                        {formatTaka(item.price)}
                       </td>
 
                       {/* STATUS */}
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ring-1 ${STATUS_STYLES[current] || STATUS_STYLES.inactive}`}
+                          className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ${
+                            STATUS_STYLES[current] || STATUS_STYLES.inactive
+                          }`}
                         >
                           {current}
                         </span>
                       </td>
 
+                      {/* FEATURED */}
+                      <td className="px-4 py-4">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleFeature(item)}
+                          aria-label={
+                            item.isFeatured
+                              ? `Unfeature ${item.name}`
+                              : `Feature ${item.name}`
+                          }
+                          className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                            item.isFeatured
+                              ? "border-[#F0E0BC] bg-[#FFF9E8] text-[#AD661C] hover:bg-[#FDF1D6]"
+                              : "border-[#E3DCD0] bg-white text-[#5C6B65] hover:border-[#15493A] hover:text-[#15493A]"
+                          }`}
+                        >
+                          {isBusy(item._id, "feature") ? (
+                            <Spinner className="h-3.5 w-3.5" />
+                          ) : (
+                            <Star
+                              aria-hidden="true"
+                              className={`h-3.5 w-3.5 ${
+                                item.isFeatured ? "fill-[#F59E0B] text-[#F59E0B]" : ""
+                              }`}
+                            />
+                          )}
+                          {item.isFeatured ? "Featured" : "Feature"}
+                        </button>
+                      </td>
+
                       {/* DATE */}
-                      <td className="px-5 py-4 text-[#5C6B65]">
+                      <td className="whitespace-nowrap px-4 py-4 text-[#5C6B65]">
                         {formatDate(item.createdAt)}
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="px-5 py-4">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                          {/* Approve — pending / rejected / inactive theke */}
+                      <td className="px-4 py-4">
+                        <div className="ml-auto flex max-w-[250px] flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailId(item._id)}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#E3DCD0] bg-white px-3 py-1.5 text-xs font-bold text-[#5C6B65] transition hover:border-[#15493A] hover:text-[#15493A]"
+                          >
+                            <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                            View
+                          </button>
+
+                          {/* Approve — pending / rejected / inactive */}
                           {current !== "approved" && (
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => handleStatus(item, "approved")}
-                              className="inline-flex items-center gap-1 rounded-full bg-[#1D7A4C] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#0F6530] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#1D7A4C] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#0F6530] disabled:opacity-50"
                             >
-                              <Check className="h-3.5 w-3.5" />
+                              {isBusy(item._id, "status") ? (
+                                <Spinner className="h-3.5 w-3.5" />
+                              ) : (
+                                <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                              )}
                               {current === "pending" ? "Approve" : "Publish"}
                             </button>
                           )}
 
-                          {/* Reject — pending / approved theke */}
+                          {/* Reject — pending / approved */}
                           {(current === "pending" || current === "approved") && (
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => handleStatus(item, "rejected")}
-                              className="inline-flex items-center gap-1 rounded-full bg-[#15493A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
                             >
-                              <X className="h-3.5 w-3.5" />
+                              <X aria-hidden="true" className="h-3.5 w-3.5" />
                               Reject
                             </button>
                           )}
 
-                          {/* Unpublish — approved item inactive kora */}
+                          {/* Unpublish — approved */}
                           {current === "approved" && (
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => handleStatus(item, "inactive")}
-                              className="inline-flex items-center gap-1 rounded-full border border-[#E3DCD0] px-3.5 py-1.5 text-xs font-bold text-[#5C6B65] transition hover:border-[#14201C] hover:text-[#14201C] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-full border border-[#E3DCD0] bg-white px-3 py-1.5 text-xs font-bold text-[#5C6B65] transition hover:border-[#14201C] hover:text-[#14201C] disabled:opacity-50"
                             >
+                              <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
                               Unpublish
                             </button>
                           )}
 
-                          {/* DELETE — two-step confirm (no browser confirm) */}
-                          {confirmDeleteId === item._id ? (
-                            <>
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => handleDelete(item)}
-                                className="inline-flex items-center gap-1 rounded-full bg-[#15493A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-50"
-                              >
-                                {busy ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                )}
-                                Confirm
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#E3DCD0] px-3.5 py-1.5 text-xs font-bold text-[#5C6B65] transition hover:text-[#14201C]"
-                              >
-                                Cancel
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => setConfirmDeleteId(item._id)}
-                              className="inline-flex items-center gap-1 rounded-full border border-[#E3DCD0] px-3.5 py-1.5 text-xs font-bold text-[#5C6B65] transition hover:border-[#15493A] hover:text-[#15493A] disabled:opacity-50"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Delete
-                            </button>
-                          )}
+                          {/* Delete */}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => askDelete(item)}
+                            className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                          >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
 
                           {busy && (
-                            <Loader2 className="h-4 w-4 animate-spin text-[#15493A]" />
+                            <Spinner className="h-4 w-4 text-[#15493A]" />
                           )}
                         </div>
                       </td>
@@ -485,9 +520,209 @@ const ManageMenuItemsPage = () => {
             </table>
           </div>
         </div>
-      )}
+      ) : null}
+
+      {/* ============ LISTING DETAILS MODAL ============ */}
+      <Modal
+        open={Boolean(detailItem)}
+        onClose={() => setDetailId(null)}
+        title={detailItem?.name || "Listing details"}
+        subtitle={detailItem ? `Listing #${detailItem._id}` : ""}
+        maxWidth="max-w-3xl"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDetailId(null)}
+              className={secondaryButton}
+            >
+              Close
+            </button>
+            {detailItem && (
+              <>
+                {detailItem.status !== "approved" && (
+                  <button
+                    type="button"
+                    disabled={Boolean(acting)}
+                    onClick={() => handleStatus(detailItem, "approved")}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#1D7A4C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0F6530] disabled:opacity-60"
+                  >
+                    <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                    {detailItem.status === "pending" ? "Approve" : "Publish"}
+                  </button>
+                )}
+                {(detailItem.status === "pending" ||
+                  detailItem.status === "approved") && (
+                  <button
+                    type="button"
+                    disabled={Boolean(acting)}
+                    onClick={() => handleStatus(detailItem, "rejected")}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                  >
+                    <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    Reject
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={Boolean(acting)}
+                  onClick={() => askDelete(detailItem)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700 disabled:opacity-60"
+                >
+                  <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  Delete
+                </button>
+              </>
+            )}
+          </>
+        }
+      >
+        {detailItem && (
+          <div className="space-y-5">
+            {/* IMAGE + SUMMARY */}
+            <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
+              <div className="h-44 overflow-hidden rounded-2xl bg-[#F7F4EE] ring-1 ring-[#E3DCD0]">
+                {detailItem.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={detailItem.imageUrl}
+                    alt={detailItem.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="grid h-full place-items-center text-[#15493A]/40">
+                    <Tag aria-hidden="true" className="h-10 w-10" />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ${
+                      STATUS_STYLES[detailItem.status] || STATUS_STYLES.inactive
+                    }`}
+                  >
+                    {detailItem.status || "approved"}
+                  </span>
+                  {detailItem.isFeatured && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF9E8] px-3 py-1 text-xs font-bold text-[#AD661C] ring-1 ring-[#F0E0BC]">
+                      <Star
+                        aria-hidden="true"
+                        className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]"
+                      />
+                      Featured
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-3 text-2xl font-bold text-[#14201C]">
+                  {formatTaka(detailItem.price)}
+                </p>
+
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-[#5C6B65]">
+                  <MapPin aria-hidden="true" className="h-4 w-4" />
+                  {detailItem.location || "No location"}
+                </p>
+
+                <p className="mt-3 whitespace-pre-line break-words text-sm leading-6 text-[#5C6B65]">
+                  {detailItem.description || "No description provided."}
+                </p>
+              </div>
+            </div>
+
+            {/* FACTS */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <InfoItem label="Category">
+                {detailItem.category || "Others"}
+              </InfoItem>
+              <InfoItem label="Condition">
+                {CONDITION_LABELS[detailItem.condition] ||
+                  detailItem.condition ||
+                  "Used"}
+              </InfoItem>
+              <InfoItem label="Views">{detailItem.views ?? 0}</InfoItem>
+              <InfoItem label="Seller">
+                {detailItem.sellerName || detailItem.vendorName || "Seller"}
+              </InfoItem>
+              <InfoItem label="Seller email">
+                {detailItem.sellerEmail || detailItem.vendorEmail || "—"}
+              </InfoItem>
+              <InfoItem label="Seller ID">
+                <span className="font-mono text-xs">
+                  {detailItem.sellerId || detailItem.vendorId || "—"}
+                </span>
+              </InfoItem>
+              <InfoItem label="Submitted">
+                {formatDateTime(detailItem.createdAt)}
+              </InfoItem>
+              <InfoItem label="Last updated">
+                {formatDateTime(detailItem.updatedAt)}
+              </InfoItem>
+              <InfoItem label="Reviewed at">
+                {detailItem.reviewedAt
+                  ? formatDateTime(detailItem.reviewedAt)
+                  : "Not reviewed yet"}
+              </InfoItem>
+            </div>
+
+            {detailItem.images?.length > 1 && (
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#5C6B65]">
+                  Gallery ({detailItem.images.length} images)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {detailItem.images.map((image, index) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={`${image}-${index}`}
+                      src={image}
+                      alt={`${detailItem.name} image ${index + 1}`}
+                      className="h-16 w-16 rounded-xl object-cover ring-1 ring-[#E3DCD0]"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* ============ REMOVE LISTING CONFIRMATION ============ */}
+      <ConfirmModal
+        open={removing.open}
+        title={`Remove "${removing.item?.name || "listing"}"?`}
+        message="The listing is permanently deleted from the marketplace and seller's listings. This action cannot be undone."
+        confirmLabel="Remove listing"
+        tone="danger"
+        loading={removing.loading}
+        onCancel={closeDelete}
+        onConfirm={handleDelete}
+      >
+        {removing.error && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+            {removing.error}
+          </div>
+        )}
+        {removing.item && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <InfoItem label="Price">
+              {formatTaka(removing.item.price)}
+            </InfoItem>
+            <InfoItem label="Seller">
+              {removing.item.sellerName ||
+                removing.item.vendorName ||
+                "Seller"}
+            </InfoItem>
+            <InfoItem label="Status">{removing.item.status}</InfoItem>
+            <InfoItem label="Category">
+              {removing.item.category || "Others"}
+            </InfoItem>
+          </div>
+        )}
+      </ConfirmModal>
     </div>
   );
 };
 
-export default ManageMenuItemsPage;
+export default ManageListingsPage;

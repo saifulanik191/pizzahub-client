@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.16",
+    "@google/genai": "^3.12.0",
     "@stripe/stripe-js": "^10.5.0",
     "better-auth": "^1.7.16",
     "framer-motion": "^15.0.2",

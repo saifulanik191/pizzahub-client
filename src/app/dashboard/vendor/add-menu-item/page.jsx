@@ -462,7 +462,7 @@ const AddMenuItemPage = () => {
 
             {/* Quick preview link — kothay item ta dekhabe */}
             <Link
-              href="/menu"
+              href="/alllisting"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#5C6B65] transition hover:text-[#15493A]"
             >
               <Tag className="h-4 w-4" />

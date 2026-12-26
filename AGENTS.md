@@ -23,8 +23,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - client: `src/app/lib/auth-client.js`; handlers: `src/app/api/auth/[...all]/route.js`
   - fetch tokens with `getTokenFromServer()` where needed; pass as a Bearer header.
 - Canonical roles are `user` (buyer), `seller`, `admin` with shared helpers in `src/app/lib/roles.js`. Legacy `customer`/`vendor` values are normalized in code; seller approval state lives in `user.sellerStatus`.
-- Route protection lives in `src/proxy.js` (Next 16's middleware-style `proxy()` + `config.matcher`), redirecting unauthenticated users to `/login` for `/dashboard/*` and `/menu/:id`. New protected routes must be added to that matcher.
-- Legacy URL names are intentionally kept: `/menu` + `/menu/[id]` for Browse Listings/details, `/dashboard/customer` for buyers, `/dashboard/vendor` for sellers.
+- Route protection lives in `src/proxy.js` (Next 16's middleware-style `proxy()` + `config.matcher`), redirecting unauthenticated users to `/login` for `/dashboard/*`, `/checkout/:id` and `/become-seller`. New protected routes must be added to that matcher.
+- Public routes: `/alllisting` (browse), `/alllisting/[id]` (listing details), `/alllisting` + `/alllisting/[id]` fetch approved listings from the public API; `/alllisting/[id]` is public and does not require login. `/checkout/[id]` (buyer checkout + order summary; places orders through `POST /orders`) is auth-protected and buyer-only.
+- Legacy URL names are intentionally kept: `/menu` and `/menu/:id` permanently redirect (next.config.mjs) to `/alllisting` and `/alllisting/[id]`; dashboard prefixes stay `/dashboard/customer` (buyers) and `/dashboard/vendor` (sellers). API paths (`/menu-items`, etc.) are unchanged.
 
 ## Environment
 

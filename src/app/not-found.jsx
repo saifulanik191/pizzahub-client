@@ -70,7 +70,7 @@ export default function NotFound() {
             Back home
           </Link>
 
-          <Link href="/menu" className="btn btn-secondary h-12 px-6">
+          <Link href="/alllisting" className="btn btn-secondary h-12 px-6">
             Browse listings
           </Link>
         </div>

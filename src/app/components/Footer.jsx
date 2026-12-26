@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   ArrowUp,
   CheckCircle2,
@@ -30,7 +29,7 @@ import Logo from "./brand/Logo";
 
 const exploreLinks = [
   { name: "Home", href: "/" },
-  { name: "Browse Listings", href: "/menu" },
+  { name: "Browse Listings", href: "/alllisting" },
   { name: "Categories", href: "/categories" },
   { name: "About Us", href: "/about" },
   { name: "Contact", href: "/contact" },
@@ -40,7 +39,7 @@ const marketplaceLinks = [
   { name: "Start Selling", href: "/signup" },
   { name: "Become a Seller", href: "/become-seller" },
   { name: "Seller Dashboard", href: "/dashboard/vendor" },
-  { name: "My Orders", href: "/dashboard/customer" },
+  { name: "My Orders", href: "/dashboard/user/orders" },
   { name: "Help & FAQ", href: "/contact#faq" },
 ];
 
@@ -96,9 +95,6 @@ const socials = [
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Footer() {
-  const pathname = usePathname();
-  const onDashboard = pathname?.startsWith("/dashboard") ?? false;
-
   const [email, setEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState(null);
 
@@ -122,9 +118,7 @@ export default function Footer() {
   };
 
   return (
-    <footer
-      className={`relative isolate overflow-hidden bg-brand-900 text-paper${onDashboard ? " lg:ml-72" : ""}`}
-    >
+    <footer className="relative isolate overflow-hidden bg-brand-900 text-paper">
       {/* Subtle dot-grid texture */}
       <div
         aria-hidden="true"

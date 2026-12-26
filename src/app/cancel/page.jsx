@@ -42,7 +42,7 @@ const CancelPage = () => (
         </Link>
 
         <Link
-          href="/menu"
+          href="/alllisting"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#E3DCD0] px-5 py-3 text-sm font-bold text-[#14201C] transition hover:border-[#15493A] hover:text-[#15493A]"
         >
           <ShoppingCart className="h-4 w-4" />

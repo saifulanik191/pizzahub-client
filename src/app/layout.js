@@ -2,6 +2,7 @@ import { Bricolage_Grotesque, Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import Chatbot from "./components/chatbot/Chatbot";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -64,6 +65,7 @@ export default function RootLayout({ children }) {
         <Navbar />
         {children}
         <Footer />
+        <Chatbot />
       </body>
     </html>
   );

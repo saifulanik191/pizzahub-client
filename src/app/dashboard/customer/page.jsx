@@ -1,7 +1,7 @@
 "use client";
 
 // API: GET /orders/customer/:email  (nijer shob order)
-// Order kora hoy /menu/[id] details page theke "Order Now" diye.
+// Order kora hoy /alllisting/[id] details page theke "Order Now" diye.
 // ============================================================
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -22,6 +22,7 @@ import {
 import StatCard from "../StatCard";
 import { StatusDonut } from "../Charts";
 import { authClient } from "@/app/lib/auth-client";
+import { formatTaka } from "@/app/lib/currency";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -316,7 +317,7 @@ const CustomerDashboard = () => {
                           </span>
 
                           <span className="text-sm font-extrabold text-[#15493A]">
-                            ${Number(order.total || 0).toFixed(2)}
+                            {formatTaka(order.total)}
                           </span>
                         </div>
 

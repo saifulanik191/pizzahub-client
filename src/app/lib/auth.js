@@ -228,6 +228,9 @@ export const auth = betterAuth({
   // NOTE: client option intentionally omitted (transactions off) so the
   // adapter goes through the resilient db proxy above.
   database: mongodbAdapter(db),
+  // Phase 04: users live in the canonical "users" collection (shared with
+  // the Express marketplace API). Run bechakena-server/migrate-phase04.mjs
+  // to copy existing Better Auth "user" documents before deploying.
   emailAndPassword: {
     enabled: true,
     // Phase 03 policy: minimum 6 characters (Better Auth default is 8),
@@ -237,6 +240,7 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
   },
   user: {
+    modelName: "users",
     additionalFields: {
       // Canonical roles: user (Buyer), seller, admin. Legacy "customer"
       // and "vendor" records are normalized in app/server code until the
@@ -258,6 +262,20 @@ export const auth = betterAuth({
         required: false,
         defaultValue: false,
         input: false, // security: যাতে কেউ API কল করে নিজেকে premium বানাতে না পারে
+      },
+      // Phase 07: buyer profile management (editable from the account
+      // settings modal via authClient.updateUser).
+      phone: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
+      address: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
       },
     },
   },

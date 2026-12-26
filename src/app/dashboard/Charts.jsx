@@ -13,6 +13,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
+  Line,
+  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -24,6 +27,7 @@ import {
 export const CHART_COLORS = {
   pending: "#F59E0B",
   accepted: "#1D7A4C",
+  delivered: "#0F766E",
   rejected: "#15493A",
   cancelled: "#94A3B8",
   approved: "#1D7A4C",
@@ -163,6 +167,78 @@ export function CountBars({ title, data = [], height = 230, color = "#15493A" })
                 ))}
               </Bar>
             </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ TREND LINES — monthly trends ============
+// data: [{ label: "Jan 26", users: 3, listings: 1, orders: 1 }, ...]
+// series: [{ key: "users", name: "Users", color: "#15493A" }, ...]
+export function TrendLines({ title, data = [], series = [], height = 260 }) {
+  const total = data.reduce(
+    (sum, row) =>
+      sum +
+      series.reduce((seriesSum, item) => seriesSum + Number(row[item.key] || 0), 0),
+    0,
+  );
+
+  return (
+    <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
+      <h3 className={cardTitle}>{title}</h3>
+
+      {total === 0 ? (
+        <div
+          className="grid place-items-center text-center"
+          style={{ minHeight: height }}
+        >
+          <p className={emptyText}>No data yet — it will show up here.</p>
+        </div>
+      ) : (
+        <div style={{ height }} className="mt-3">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={data}
+              margin={{ top: 10, right: 12, left: -18, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#EFEBE3" vertical={false} />
+
+              <XAxis
+                dataKey="label"
+                interval="preserveStartEnd"
+                tick={{ fontSize: 11, fontWeight: 700, fill: "#5C6B65" }}
+                tickLine={false}
+                axisLine={{ stroke: "#E3DCD0" }}
+              />
+
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 12, fontWeight: 700, fill: "#8A9691" }}
+                tickLine={false}
+                axisLine={false}
+              />
+
+              <Tooltip contentStyle={tooltipStyle} />
+
+              <Legend
+                wrapperStyle={{ fontSize: "12px", fontWeight: 700, color: "#5C6B65" }}
+              />
+
+              {series.map((item) => (
+                <Line
+                  key={item.key}
+                  type="monotone"
+                  dataKey={item.key}
+                  name={item.name}
+                  stroke={item.color}
+                  strokeWidth={2.5}
+                  dot={{ r: 3 }}
+                  activeDot={{ r: 5 }}
+                />
+              ))}
+            </LineChart>
           </ResponsiveContainer>
         </div>
       )}

@@ -16,8 +16,9 @@ import Reveal from "../motion/Reveal";
 
 // ============================================================
 // HOME — HERO BANNER
-// Marketplace-first hero with product card collage built from
-// icon illustrations (no external images needed).
+// Marketplace-first hero with category illustration cards.
+// Product listings themselves are loaded from the API in the
+// Featured Listings section below — no fake products here.
 // ============================================================
 
 const trustPoints = [
@@ -76,12 +77,15 @@ export default function Banner() {
             BechaKena.com brings local buyers and sellers together in one
             trustworthy place. Discover quality new and used products for less —
             or clear some space and turn the things you no longer use into
-            someone else&apos;s favourite thing.
+            someone else&apos;s favourite find.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/menu" className="btn btn-primary h-12 px-6 text-base">
-              Browse Listings
+            <Link
+              href="/alllisting"
+              className="btn btn-primary h-12 px-6 text-base"
+            >
+              Explore Listings
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
 
@@ -107,7 +111,7 @@ export default function Banner() {
           </ul>
         </Reveal>
 
-        {/* ============ PRODUCT CARD COLLAGE ============ */}
+        {/* ============ CATEGORY CARD COLLAGE ============ */}
         <Reveal delay={0.12} className="relative">
           <div className="relative mx-auto aspect-[5/4.3] w-full max-w-[540px]">
             {/* Flat geometric accents */}
@@ -120,7 +124,7 @@ export default function Banner() {
               className="absolute right-[2%] top-[1%] h-20 w-20 rounded-full bg-accent-100 sm:h-24 sm:w-24"
             />
 
-            {/* MAIN CARD — CAMERA */}
+            {/* MAIN CARD — ELECTRONICS */}
             <div className="absolute left-0 top-[8%] z-10 w-[56%] rotate-[-2deg] rounded-[22px] border border-line bg-white p-2.5 shadow-lift sm:rounded-[26px] sm:p-3.5">
               <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[16px] bg-brand-50 sm:rounded-[18px]">
                 <div
@@ -143,35 +147,25 @@ export default function Banner() {
               </div>
 
               <div className="px-1 pb-0.5 pt-2.5 sm:pt-3">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[13px] font-extrabold leading-snug text-ink sm:text-base">
-                    Mirrorless camera
-                  </p>
-                  <p className="shrink-0 text-[13px] font-extrabold text-brand-700 sm:text-base">
-                    $340
-                  </p>
-                </div>
-
+                <p className="text-[13px] font-extrabold leading-snug text-ink sm:text-base">
+                  Phones, cameras &amp; more
+                </p>
                 <p className="mt-0.5 text-[10px] font-semibold text-muted sm:text-xs">
-                  Like new · Dhanmondi, Dhaka
+                  Browse approved finds nearby
                 </p>
 
                 <div className="mt-2.5 flex items-center gap-2 sm:mt-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-[9px] font-bold text-white">
-                    SR
+                    <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
                   </span>
                   <span className="truncate text-[10px] font-semibold text-muted sm:text-xs">
-                    Sadia R. · Verified seller
+                    Local sellers, clear listings
                   </span>
-                  <BadgeCheck
-                    aria-hidden="true"
-                    className="ml-auto h-4 w-4 shrink-0 text-brand-600"
-                  />
                 </div>
               </div>
             </div>
 
-            {/* TOP-RIGHT MINI CARD — ARMCHAIR */}
+            {/* TOP-RIGHT MINI CARD — FURNITURE */}
             <div className="absolute right-0 top-0 z-20 w-[39%] rotate-[3deg] rounded-[20px] border border-line bg-white p-2.5 shadow-card sm:rounded-[22px] sm:p-3">
               <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-accent-50">
                 <Armchair
@@ -181,14 +175,14 @@ export default function Banner() {
                 />
               </div>
               <p className="mt-2 truncate text-[11px] font-extrabold text-ink sm:text-sm">
-                Vintage armchair
+                Furniture
               </p>
               <p className="text-[10px] font-bold text-brand-700 sm:text-xs">
-                $120 · Good
+                Give it a new room
               </p>
             </div>
 
-            {/* BOTTOM-RIGHT MINI CARD — BIKE */}
+            {/* BOTTOM-RIGHT MINI CARD — SPORTS */}
             <div className="absolute bottom-[5%] right-[2%] z-20 w-[41%] rotate-[-2deg] rounded-[20px] border border-line bg-white p-2.5 shadow-card sm:rounded-[22px] sm:p-3">
               <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-brand-900">
                 <Bike
@@ -198,10 +192,10 @@ export default function Banner() {
                 />
               </div>
               <p className="mt-2 truncate text-[11px] font-extrabold text-ink sm:text-sm">
-                City road bike
+                Sports &amp; outdoors
               </p>
               <p className="text-[10px] font-bold text-brand-700 sm:text-xs">
-                $210 · Very good
+                Ready for the next ride
               </p>
             </div>
 

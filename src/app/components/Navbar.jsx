@@ -46,7 +46,7 @@ import ProfileSettingsModal from "./ProfileSettingsModal";
 
 const PUBLIC_LINKS = [
   { name: "Home", href: "/", icon: Home },
-  { name: "Browse Listings", href: "/menu", icon: Tag },
+  { name: "Browse Listings", href: "/alllisting", icon: Tag },
   { name: "Categories", href: "/categories", icon: LayoutGrid },
   { name: "About Us", href: "/about", icon: Info },
   { name: "Contact", href: "/contact", icon: Mail },
@@ -116,7 +116,7 @@ const Navbar = () => {
 
   // ============ MY ORDERS LINK ============
   const ordersLink =
-    userRole === "seller" ? "/dashboard/vendor/orders" : "/dashboard/customer";
+    userRole === "seller" ? "/dashboard/vendor/orders" : "/dashboard/user/orders";
 
   // ============ SELLER CHECK ============
   // Legacy "vendor" accounts without sellerStatus remain approved sellers;
@@ -203,7 +203,7 @@ const Navbar = () => {
 
     setIsOpen(false);
     setProfileOpen(false);
-    router.push(query ? `/menu?search=${encodeURIComponent(query)}` : "/menu");
+    router.push(query ? `/alllisting?search=${encodeURIComponent(query)}` : "/alllisting");
   };
 
   // ============ LOGOUT FUNCTION ============
@@ -482,6 +482,11 @@ const Navbar = () => {
                       }`}
                     >
                       {link.name}
+                      {link.isNew && (
+                        <span className="ml-1.5 rounded-full bg-accent-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.08em] text-accent-600">
+                          AI
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -611,6 +616,11 @@ const Navbar = () => {
                               }`}
                             />
                             {link.name}
+                            {link.isNew && (
+                              <span className="rounded-full bg-accent-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.08em] text-accent-600">
+                                AI
+                              </span>
+                            )}
                           </span>
 
                           <ChevronRight

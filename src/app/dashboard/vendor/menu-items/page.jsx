@@ -5,7 +5,7 @@
 // Seller's own listing list + approval status badge.
 //
 // Actions:
-//   - View details (public /menu/[id] link)
+//   - View details (public /alllisting/[id] link)
 //   - Update -> inline edit form -> PUT /menu-items/:id
 //   - Manage availability -> approved <-> inactive toggle (PUT status)
 //   - Delete -> two-step inline confirm (browser confirm NA — toast use)
@@ -37,6 +37,7 @@ import {
 
 import { authClient } from "@/app/lib/auth-client";
 import { MARKETPLACE_CATEGORIES } from "@/app/lib/categories";
+import { formatTaka } from "@/app/lib/currency";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -449,7 +450,7 @@ const MyMenuItemsPage = () => {
                         </h3>
 
                         <span className="text-sm font-semibold text-[#5C6B65]">
-                          ${Number(item.price || 0).toFixed(2)}
+                          {formatTaka(item.price)}
                         </span>
                       </div>
 
@@ -474,7 +475,7 @@ const MyMenuItemsPage = () => {
 
                       {/* View (public details) */}
                       <Link
-                        href={`/menu/${item._id}`}
+                        href={`/alllisting/${item._id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DCD0] bg-white px-3.5 py-2 text-xs font-bold text-[#5C6B65] transition hover:border-[#14201C] hover:text-[#14201C]"
                       >
                         <Eye className="h-3.5 w-3.5" />

@@ -1,6 +1,6 @@
 // ============================================================
 // BUYER DASHBOARD — BROWSE LISTINGS
-// Same public /menu listing, but rendered inside the buyer
+// Same public /alllisting listing, but rendered inside the buyer
 // dashboard layout (sidebar stays visible) at
 // /dashboard/customer/menu.
 // ============================================================

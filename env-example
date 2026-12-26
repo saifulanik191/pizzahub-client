@@ -18,3 +18,12 @@ STRIPE_SECRET_KEY=
 # STRIPE_WEBHOOK_SECRET=
 # Optional: Stripe Dashboard > Products er recurring Price ID
 # STRIPE_PRICE_ID=price_xxx
+
+# --- AI Seller chatbot (Next.js server route: src/app/api/chat/route.js) ---
+# Server-side only — never expose this key with a NEXT_PUBLIC_ prefix.
+# Google AI Studio API key: https://aistudio.google.com/apikey
+GEMINI_API_KEY=
+# Gemini Flash model available to your AI Studio account
+GEMINI_MODEL=gemini-3.5-flash-lite
+# true = only logged-in users can chat; false = any visitor (rate limiting stays on)
+CHATBOT_REQUIRE_AUTH=true

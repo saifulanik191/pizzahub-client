@@ -19,9 +19,11 @@ import {
   Clock,
   Tag,
   Mail,
+  Truck,
 } from "lucide-react";
 
 import { authClient } from "@/app/lib/auth-client";
+import { formatTaka } from "@/app/lib/currency";
 
 const SERVER_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
@@ -29,21 +31,29 @@ const SERVER_URL =
 // ============ STATUS BADGE STYLE (order status onujayi rong) ============
 const STATUS_STYLES = {
   pending: "bg-amber-50 text-amber-700 ring-amber-100",
+  confirmed: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   accepted: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  shipped: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+  delivered: "bg-teal-50 text-teal-700 ring-teal-100",
   rejected: "bg-rose-50 text-rose-700 ring-rose-100",
   cancelled: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
 const STATUS_ICONS = {
   pending: Clock,
+  confirmed: CheckCircle2,
   accepted: CheckCircle2,
+  shipped: Truck,
+  delivered: CheckCircle2,
   rejected: XCircle,
   cancelled: XCircle,
 };
 
-// STATUS er label + k amon kotha (accept/reject er sathe)
 const STATUS_NOTES = {
+  confirmed: "Paid — ready to ship",
   accepted: "You accepted this",
+  shipped: "Waiting for buyer to confirm delivery",
+  delivered: "Buyer confirmed delivery",
   rejected: "You rejected this",
   cancelled: "Buyer cancelled this",
 };
@@ -102,8 +112,9 @@ const VendorOrdersPage = () => {
   const counts = useMemo(
     () => ({
       pending: orders.filter((o) => o.status === "pending").length,
-      accepted: orders.filter((o) => o.status === "accepted").length,
-      rejected: orders.filter((o) => o.status === "rejected").length,
+      confirmed: orders.filter((o) => o.status === "confirmed" || o.status === "accepted").length,
+      shipped: orders.filter((o) => o.status === "shipped").length,
+      delivered: orders.filter((o) => o.status === "delivered").length,
     }),
     [orders],
   );
@@ -112,7 +123,11 @@ const VendorOrdersPage = () => {
   const handleStatus = async (order, status) => {
     setUpdatingId(order._id);
     const toastId = toast.loading(
-      status === "accepted" ? "Accepting order..." : "Rejecting order...",
+      status === "shipped"
+        ? "Marking order as shipped..."
+        : status === "accepted"
+          ? "Accepting order..."
+          : "Rejecting order...",
     );
 
     try {
@@ -140,9 +155,11 @@ const VendorOrdersPage = () => {
       );
 
       toast.success(
-        status === "accepted"
-          ? `Order accepted — ${order.customerName || order.customerEmail} has been notified.`
-          : "Order rejected.",
+        status === "shipped"
+          ? "Order marked as shipped. The buyer has been notified."
+          : status === "accepted"
+            ? `Order accepted — ${order.customerName || order.customerEmail} has been notified.`
+            : "Order rejected.",
         { id: toastId },
       );
     } catch (err) {
@@ -174,34 +191,42 @@ const VendorOrdersPage = () => {
         </h1>
 
         <p className="mt-2 max-w-2xl text-[#5C6B65]">
-          Review incoming orders and accept or reject them in time.
+          Paid orders appear here after Stripe verification. Ship confirmed orders and track delivery.
         </p>
       </div>
 
       {/* ============ SUMMARY CHIPS ============ */}
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
           <p className="text-sm font-semibold text-[#5C6B65]">Pending</p>
           <p className="mt-2 text-3xl font-extrabold text-[#AD661C]">
             {counts.pending}
           </p>
-          <p className="mt-1 text-xs text-[#8A9691]">Awaiting your response</p>
+          <p className="mt-1 text-xs text-[#8A9691]">Awaiting payment</p>
         </div>
 
         <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
-          <p className="text-sm font-semibold text-[#5C6B65]">Accepted</p>
+          <p className="text-sm font-semibold text-[#5C6B65]">Confirmed</p>
           <p className="mt-2 text-3xl font-extrabold text-[#1D7A4C]">
-            {counts.accepted}
+            {counts.confirmed}
           </p>
-          <p className="mt-1 text-xs text-[#8A9691]">Confirmed by you</p>
+          <p className="mt-1 text-xs text-[#8A9691]">Paid — ready to ship</p>
         </div>
 
         <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
-          <p className="text-sm font-semibold text-[#5C6B65]">Rejected</p>
-          <p className="mt-2 text-3xl font-extrabold text-[#15493A]">
-            {counts.rejected}
+          <p className="text-sm font-semibold text-[#5C6B65]">Shipped</p>
+          <p className="mt-2 text-3xl font-extrabold text-indigo-600">
+            {counts.shipped}
           </p>
-          <p className="mt-1 text-xs text-[#8A9691]">Declined by you</p>
+          <p className="mt-1 text-xs text-[#8A9691]">On the way to buyer</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E3DCD0] bg-white p-5">
+          <p className="text-sm font-semibold text-[#5C6B65]">Delivered</p>
+          <p className="mt-2 text-3xl font-extrabold text-teal-700">
+            {counts.delivered}
+          </p>
+          <p className="mt-1 text-xs text-[#8A9691]">Confirmed by buyer</p>
         </div>
       </div>
 
@@ -304,7 +329,7 @@ const VendorOrdersPage = () => {
                       </span>
 
                       <span className="text-sm font-extrabold text-[#15493A]">
-                        ${Number(order.total || 0).toFixed(2)}
+                        {formatTaka(order.total)}
                       </span>
                     </div>
 
@@ -373,7 +398,20 @@ const VendorOrdersPage = () => {
                     </span>
 
                     {/* Accept / Reject — shudhu pending order e */}
-                    {status === "pending" ? (
+                    {status === "confirmed" && order.paymentStatus === "paid" ? (
+                      <button
+                        onClick={() => handleStatus(order, "shipped")}
+                        disabled={updatingId === order._id}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#15493A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#103A2F] disabled:opacity-50"
+                      >
+                        {updatingId === order._id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Truck className="h-3.5 w-3.5" />
+                        )}
+                        Mark as Shipped
+                      </button>
+                    ) : status === "pending" ? (
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleStatus(order, "accepted")}

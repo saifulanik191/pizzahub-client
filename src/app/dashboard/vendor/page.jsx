@@ -177,7 +177,7 @@ const VendorDashboard = () => {
             </Link>
 
             <Link
-              href="/menu"
+              href="/alllisting"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#E3DCD0] bg-white px-5 text-sm font-bold text-[#14201C] transition hover:border-[#15493A]"
             >
               Browse listings

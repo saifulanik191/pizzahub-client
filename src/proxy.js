@@ -18,7 +18,14 @@ const matchesPrefix = (pathname, prefix) =>
 const requiredRoleFor = (pathname) => {
   if (matchesPrefix(pathname, "/dashboard/admin")) return "admin";
   if (matchesPrefix(pathname, "/dashboard/vendor")) return "seller";
-  if (matchesPrefix(pathname, "/dashboard/customer")) return "user";
+  // Phase 07 canonical buyer dashboard. Legacy /dashboard/customer is
+  // permanently redirected in next.config.mjs; keep the guard as a fallback.
+  if (
+    matchesPrefix(pathname, "/dashboard/user") ||
+    matchesPrefix(pathname, "/dashboard/customer")
+  ) {
+    return "user";
+  }
   return null;
 };
 
@@ -41,7 +48,13 @@ export async function proxy(request) {
 
     // Secure role-based route protection (server-side, before render).
     // Wrong-role URLs always redirect to the user's own dashboard.
-    if (requiredRole && role !== requiredRole) {
+    // Pending/rejected seller applicants keep access to the buyer dashboard
+    // (their orders, reviews, profile and application status stay available).
+    const isPendingSeller = role === "seller" && !isApprovedSeller(user);
+    const buyerAreaAllowed =
+      requiredRole === "user" && isPendingSeller;
+
+    if (requiredRole && role !== requiredRole && !buyerAreaAllowed) {
       return NextResponse.redirect(
         new URL(ROLE_HOME[role] || "/dashboard", request.url),
       );
@@ -70,10 +83,9 @@ export async function proxy(request) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    // Doc: Item Details (/menu/[id]) PRIVATE — logged-out hole Sign In e
-    // redirect. ("/menu" browse public — ei matcher e asbe na, karon
-    // ":id" ekta segment nibe, "/menu" er sathe match korbe na.)
-    "/menu/:id",
+    // Checkout (buyer order form) is private; the public listing details
+    // page at /alllisting/[id] is intentionally open to all visitors.
+    "/checkout/:id",
     // Existing buyers apply to become sellers here (auth required).
     "/become-seller",
   ],

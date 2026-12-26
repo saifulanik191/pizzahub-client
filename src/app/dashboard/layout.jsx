@@ -16,7 +16,10 @@ import {
   Tag,
   Banknote,
   LayoutGrid,
+  LayoutDashboard,
   Clock,
+  Star,
+  UserRound,
 } from "lucide-react";
 
 import SidebarContent from "./SidebarContent";
@@ -48,17 +51,29 @@ const DashboardLayout = ({ children }) => {
 
   // ============ ROLE ROUTE GUARD ============
   // Each role has a fixed dashboard prefix. Wrong-role URLs redirect
-  // back to the user's own dashboard.
+  // back to the user's own dashboard. /dashboard/user is the canonical
+  // buyer dashboard (legacy /dashboard/customer redirects there).
+  const isBuyerArea = Boolean(
+    pathname?.startsWith("/dashboard/user") ||
+      pathname?.startsWith("/dashboard/customer"),
+  );
+  const canUseBuyerArea =
+    userRole === "user" || (userRole === "seller" && !sellerApproved);
+
   const requiredRole = pathname?.startsWith("/dashboard/admin")
     ? "admin"
     : pathname?.startsWith("/dashboard/vendor")
       ? "seller"
-      : pathname?.startsWith("/dashboard/customer")
+      : isBuyerArea
         ? "user"
         : null;
 
+  // Pending/rejected seller applicants keep access to the buyer dashboard.
   const isWrongRole =
-    Boolean(user) && Boolean(requiredRole) && userRole !== requiredRole;
+    Boolean(user) &&
+    Boolean(requiredRole) &&
+    userRole !== requiredRole &&
+    !(requiredRole === "user" && canUseBuyerArea);
 
   // Pending/rejected sellers cannot open seller-only tools (also enforced
   // server-side by proxy.js and the API role middleware).
@@ -76,7 +91,11 @@ const DashboardLayout = ({ children }) => {
       return;
     }
 
-    if (requiredRole && userRole !== requiredRole) {
+    if (
+      requiredRole &&
+      userRole !== requiredRole &&
+      !(requiredRole === "user" && canUseBuyerArea)
+    ) {
       router.replace(ROLE_HOME[userRole] || "/dashboard");
       return;
     }
@@ -89,6 +108,7 @@ const DashboardLayout = ({ children }) => {
     user,
     userRole,
     requiredRole,
+    canUseBuyerArea,
     isBlockedSellerRoute,
     router,
   ]);
@@ -97,14 +117,34 @@ const DashboardLayout = ({ children }) => {
   const navItems = {
     user: [
       {
+        name: "Overview",
+        href: "/dashboard/user",
+        icon: LayoutDashboard,
+      },
+      {
         name: "My Orders",
-        href: "/dashboard/customer",
+        href: "/dashboard/user/orders",
         icon: ClipboardList,
       },
       {
+        name: "My Reviews",
+        href: "/dashboard/user/reviews",
+        icon: Star,
+      },
+      {
         name: "Browse Listings",
-        href: "/dashboard/customer/menu",
+        href: "/dashboard/user/menu",
         icon: LayoutGrid,
+      },
+      {
+        name: "Become a Seller",
+        href: "/dashboard/user/become-seller",
+        icon: Store,
+      },
+      {
+        name: "Profile",
+        href: "/dashboard/user/profile",
+        icon: UserRound,
       },
     ],
 
@@ -148,25 +188,50 @@ const DashboardLayout = ({ children }) => {
         icon: Users,
       },
       {
+        name: "Manage Sellers",
+        href: "/dashboard/admin/sellers",
+        icon: Store,
+      },
+      {
         name: "Manage Listings",
         href: "/dashboard/admin/menu-items",
         icon: Tag,
       },
       {
-        name: "Transactions",
+        name: "Manage Categories",
+        href: "/dashboard/admin/categories",
+        icon: LayoutGrid,
+      },
+      {
+        name: "Manage Orders",
+        href: "/dashboard/admin/orders",
+        icon: ShoppingBag,
+      },
+      {
+        name: "Manage Transactions",
         href: "/dashboard/admin/transactions",
         icon: Banknote,
+      },
+      {
+        name: "Manage Reviews",
+        href: "/dashboard/admin/reviews",
+        icon: Star,
       },
     ],
   };
 
   // ============ GET ROLE NAV ITEMS ============
-  const currentNavItems = isSellerPending
-    ? [
-        { name: "Overview", href: "/dashboard/vendor", icon: Store },
-        { name: "Application Status", href: "/become-seller", icon: Clock },
-      ]
-    : navItems[userRole] || [];
+  // Pending/rejected sellers see the buyer navigation inside /dashboard/user
+  // (so their orders, reviews and application status stay reachable) and the
+  // application-only navigation inside /dashboard/vendor.
+  const currentNavItems = isBuyerArea
+    ? navItems.user
+    : isSellerPending
+      ? [
+          { name: "Overview", href: "/dashboard/vendor", icon: Store },
+          { name: "Application Status", href: "/become-seller", icon: Clock },
+        ]
+      : navItems[userRole] || [];
 
   // ============ ROLE LABEL ============
   const formattedRole = ROLE_LABELS[userRole] || "Buyer";
@@ -230,20 +295,6 @@ const DashboardLayout = ({ children }) => {
         </button>
       </div>
 
-      {/* DESKTOP SIDEBAR */}
-      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-72 border-r border-line bg-white lg:block">
-        <SidebarContent
-          pathname={pathname}
-          currentNavItems={currentNavItems}
-          user={user}
-          formattedRole={formattedRole}
-          roleBadgeStyle={roleBadgeStyle}
-          setMobileOpen={setMobileOpen}
-          handleLogout={handleLogout}
-          loggingOut={loggingOut}
-        />
-      </aside>
-
       {/* MOBILE SIDEBAR */}
       {mobileOpen && (
         <>
@@ -252,7 +303,7 @@ const DashboardLayout = ({ children }) => {
             className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-[2px] lg:hidden"
           />
 
-          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 bg-white shadow-2xl lg:hidden">
+          <aside className="fixed bottom-0 left-0 top-0 z-50 w-72 overflow-visible bg-white p-3 shadow-2xl lg:hidden">
             <SidebarContent
               pathname={pathname}
               currentNavItems={currentNavItems}
@@ -262,38 +313,61 @@ const DashboardLayout = ({ children }) => {
               setMobileOpen={setMobileOpen}
               handleLogout={handleLogout}
               loggingOut={loggingOut}
+              showBrand
             />
           </aside>
         </>
       )}
 
       {/* MAIN CONTENT */}
-      <main className="min-h-[calc(100vh-64px)] p-4 sm:p-6 lg:ml-72 lg:min-h-screen lg:p-8">
-        {isSellerPending && (
-          <div
-            role="status"
-            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200 bg-accent-50 px-5 py-4 text-sm text-ink"
-          >
-            <p className="flex items-start gap-2 font-semibold">
-              <Clock
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-accent-600"
-              />
-              {sellerStatus === "rejected"
-                ? "Your seller application was not approved. You can update and re-apply from the application page."
-                : "Your seller account is pending admin approval. Listing and seller tools unlock once approved."}
-            </p>
+      <main className="min-h-[calc(100vh-64px)] lg:min-h-screen">
+        <div className="container-page py-6 sm:py-8 lg:py-10">
+          <div className="flex items-start gap-6 xl:gap-8">
+            {/* DESKTOP SIDEBAR */}
+            <aside className="sticky top-6 hidden w-60 shrink-0 lg:block">
+              <div className="rounded-2xl border border-line bg-white p-3 shadow-sm">
+                <SidebarContent
+                  pathname={pathname}
+                  currentNavItems={currentNavItems}
+                  user={user}
+                  formattedRole={formattedRole}
+                  roleBadgeStyle={roleBadgeStyle}
+                  setMobileOpen={setMobileOpen}
+                  handleLogout={handleLogout}
+                  loggingOut={loggingOut}
+                />
+              </div>
+            </aside>
 
-            <Link
-              href="/become-seller"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-800"
-            >
-              Application status
-            </Link>
+            <div className="min-w-0 flex-1">
+              {isSellerPending && !isBuyerArea && (
+                <div
+                  role="status"
+                  className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200 bg-accent-50 px-5 py-4 text-sm text-ink"
+                >
+                  <p className="flex items-start gap-2 font-semibold">
+                    <Clock
+                      aria-hidden="true"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-600"
+                    />
+                    {sellerStatus === "rejected"
+                      ? "Your seller application was not approved. You can update and re-apply from the application page."
+                      : "Your seller account is pending admin approval. Listing and seller tools unlock once approved."}
+                  </p>
+
+                  <Link
+                    href="/become-seller"
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-800"
+                  >
+                    Application status
+                  </Link>
+                </div>
+              )}
+
+              {children}
+            </div>
           </div>
-        )}
-
-        {children}
+        </div>
       </main>
     </div>
   );

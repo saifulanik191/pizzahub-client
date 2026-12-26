@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Users,
   Banknote,
+  Star,
   ArrowRight,
   Handshake,
 } from "lucide-react";
@@ -38,7 +39,7 @@ const Dashboard = () => {
       title: "Welcome, Buyer!",
       description:
         "Track your orders, manage delivery details and discover new and used finds.",
-      action: { name: "My Orders", href: "/dashboard/customer" },
+      action: { name: "Buyer Dashboard", href: "/dashboard/user" },
     },
 
     seller: {
@@ -80,24 +81,38 @@ const Dashboard = () => {
     user: [
       {
         name: "My Orders",
-        href: "/dashboard/customer",
+        href: "/dashboard/user/orders",
         icon: ClipboardList,
         tint: "bg-brand-50 text-brand-700 ring-brand-100",
-        description: "View your orders and track their status.",
+        description: "View your orders, track deliveries and download receipts.",
+      },
+      {
+        name: "My Reviews",
+        href: "/dashboard/user/reviews",
+        icon: Star,
+        tint: "bg-accent-50 text-accent-600 ring-accent-100",
+        description: "Manage the reviews you left for delivered orders.",
       },
       {
         name: "Browse Listings",
-        href: "/dashboard/customer/menu",
+        href: "/dashboard/user/menu",
         icon: LayoutGrid,
-        tint: "bg-accent-50 text-accent-600 ring-accent-100",
+        tint: "bg-brand-50 text-brand-700 ring-brand-100",
         description: "Explore new and used finds and place a new order.",
       },
       {
         name: "Become a Seller",
-        href: "/become-seller",
+        href: "/dashboard/user/become-seller",
         icon: Store,
         tint: "bg-paper-deep text-ink ring-line",
-        description: "Apply to start selling your own new or used items.",
+        description: "Apply to start selling and track your application status.",
+      },
+      {
+        name: "Profile",
+        href: "/dashboard/user/profile",
+        icon: Users,
+        tint: "bg-paper-deep text-ink ring-line",
+        description: "Update your name, photo, phone number and address.",
       },
     ],
 
@@ -145,14 +160,42 @@ const Dashboard = () => {
         href: "/dashboard/admin/menu-items",
         icon: Tag,
         tint: "bg-brand-50 text-brand-700 ring-brand-100",
-        description: "Approve, reject or remove marketplace listings.",
+        description: "Approve, reject, feature or remove marketplace listings.",
       },
       {
-        name: "Transactions",
+        name: "Manage Sellers",
+        href: "/dashboard/admin/sellers",
+        icon: Store,
+        tint: "bg-brand-50 text-brand-700 ring-brand-100",
+        description: "Review seller applications and suspend or reinstate sellers.",
+      },
+      {
+        name: "Manage Categories",
+        href: "/dashboard/admin/categories",
+        icon: LayoutGrid,
+        tint: "bg-paper-deep text-ink ring-line",
+        description: "Create, rename, hide or delete marketplace categories.",
+      },
+      {
+        name: "Manage Orders",
+        href: "/dashboard/admin/orders",
+        icon: ShoppingBag,
+        tint: "bg-brand-50 text-brand-700 ring-brand-100",
+        description: "Inspect orders and handle buyer refund requests.",
+      },
+      {
+        name: "Manage Transactions",
         href: "/dashboard/admin/transactions",
         icon: Banknote,
         tint: "bg-paper-deep text-ink ring-line",
-        description: "Review payments and transactions on the platform.",
+        description: "Review Stripe payments and transaction summaries.",
+      },
+      {
+        name: "Manage Reviews",
+        href: "/dashboard/admin/reviews",
+        icon: Star,
+        tint: "bg-accent-50 text-accent-600 ring-accent-100",
+        description: "Moderate reviews and remove abusive comments.",
       },
     ],
   };
@@ -173,7 +216,7 @@ const Dashboard = () => {
     },
     {
       name: "Browse Listings",
-      href: "/menu",
+      href: "/alllisting",
       icon: LayoutGrid,
       tint: "bg-brand-50 text-brand-700 ring-brand-100",
       description: "Browse the marketplace while you wait for approval.",

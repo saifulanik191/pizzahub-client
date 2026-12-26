@@ -1,88 +1,196 @@
+﻿"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 
 import Reveal from "../motion/Reveal";
-import { MARKETPLACE_CATEGORIES } from "../../lib/categories";
+import { getCategoryPresentation } from "../../lib/categories";
+import { getPublicCategories } from "../../lib/marketplace";
 
 // ============================================================
 // HOME — POPULAR CATEGORIES
-// Reuses the shared MARKETPLACE_CATEGORIES content and links each
-// card into the existing /menu?category=... browse filter.
+// Reads live categories from GET /categories/full and links every
+// card to the Browse Listings page filtered by that category.
 // ============================================================
 
-export default function CategoryCards() {
-  return (
-    <section id="categories" className="scroll-mt-32 bg-paper py-16 sm:py-20">
-      <div className="container-page">
-        {/* ============ SECTION HEADER ============ */}
-        <Reveal>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
-            <div className="max-w-2xl">
-              <p className="eyebrow">Shop by category</p>
+const POPULAR_LIMIT = 8;
 
-              <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[44px]">
-                Find your next favourite thing.
+export default function CategoryCards() {
+  const [categories, setCategories] = useState([]);
+  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadCategories = async () => {
+      try {
+        if (!cancelled) setStatus("loading");
+
+        const docs = await getPublicCategories();
+        if (cancelled) return;
+
+        setCategories(docs);
+        setStatus("ready");
+      } catch (error) {
+        console.error("Categories fetch error:", error);
+        if (!cancelled) setStatus("error");
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  const popular = categories
+    .map((category) => getCategoryPresentation(category))
+    .slice(0, POPULAR_LIMIT);
+
+  return (
+    <section
+      id="categories"
+      className="scroll-mt-32 bg-[#F0F6F0] py-14 sm:py-16 lg:py-[76px]"
+    >
+      <div className="container-page">
+        {/* ================= SECTION HEADER ================= */}
+        <Reveal>
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end sm:gap-8">
+            <div>
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-700">
+                Something for everyone
+              </p>
+
+              <h2 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-ink sm:text-3xl lg:text-[34px]">
+                Explore by category
               </h2>
 
-              <p className="mt-4 text-base leading-7 text-muted">
-                Six categories, endless good finds — all from local buyers and
-                sellers.
+              <p className="mt-2 text-sm leading-6 text-muted sm:text-[15px]">
+                Your next great find is just around the corner.
               </p>
             </div>
 
             <Link
               href="/categories"
-              className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-brand-700 transition hover:text-brand-900"
+              className="group inline-flex w-fit shrink-0 items-center gap-2 text-sm font-bold text-brand-700 transition-colors hover:text-brand-900"
             >
-              View all categories
+              Browse all categories
               <ArrowRight
                 aria-hidden="true"
-                className="h-4 w-4 transition group-hover:translate-x-1"
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
               />
             </Link>
           </div>
         </Reveal>
 
-        {/* ============ CATEGORY CARDS ============ */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {MARKETPLACE_CATEGORIES.map((category, index) => {
-            const Icon = category.icon;
+        {/* ================= LOADING SKELETON ================= */}
+        {status === "loading" && (
+          <div
+            role="status"
+            aria-label="Loading categories"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-8 xl:gap-3"
+          >
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                className="flex min-h-[158px] flex-col items-center justify-center rounded-[22px] border border-white/80 bg-white px-3 py-5 sm:min-h-[168px] sm:rounded-[24px] sm:py-6"
+              >
+                <div className="mb-3 h-[66px] w-[66px] animate-pulse rounded-full bg-paper-deep sm:h-[72px] sm:w-[72px]" />
+                <div className="h-3.5 w-20 animate-pulse rounded-full bg-paper-deep" />
+                <div className="mt-2 h-3 w-16 animate-pulse rounded-full bg-paper-deep" />
+              </div>
+            ))}
+          </div>
+        )}
 
-            return (
-              <Reveal key={category.slug} delay={(index % 3) * 0.06}>
-                <Link
-                  href={`/menu?category=${encodeURIComponent(category.title)}`}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition duration-300 group-hover:bg-brand-700 group-hover:text-white group-hover:ring-brand-700">
-                      <Icon aria-hidden="true" className="h-5 w-5" />
-                    </span>
+        {/* ================= ERROR STATE ================= */}
+        {status === "error" && (
+          <div className="rounded-3xl border border-line bg-white p-8 text-center">
+            <h3 className="text-lg font-extrabold text-ink">
+              Categories are taking a short break
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+              We couldn&apos;t load the category list right now. Please try
+              again in a moment.
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="btn btn-primary mt-5 h-11 px-5"
+            >
+              <RefreshCw aria-hidden="true" className="h-4 w-4" />
+              Try again
+            </button>
+          </div>
+        )}
 
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition duration-300 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white">
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </span>
-                  </div>
+        {/* ================= EMPTY STATE ================= */}
+        {status === "ready" && popular.length === 0 && (
+          <div className="rounded-3xl border border-line bg-white p-8 text-center">
+            <h3 className="text-lg font-extrabold text-ink">
+              Categories are coming soon
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+              In the meantime, browse every approved listing on the
+              marketplace.
+            </p>
+            <Link href="/alllisting" className="btn btn-primary mt-5 h-11 px-5">
+              Browse listings
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
 
-                  <h3 className="mt-6 text-xl font-extrabold tracking-[-0.025em] text-ink">
-                    {category.title}
-                  </h3>
+        {/* ================= CATEGORY GRID ================= */}
+        {status === "ready" && popular.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-8 xl:gap-3">
+            {popular.map((category, index) => {
+              const Icon = category.icon;
 
-                  <p className="mt-2 flex-1 text-sm leading-6 text-muted">
-                    {category.description}
-                  </p>
+              return (
+                <Reveal key={category.slug} delay={(index % 8) * 0.045}>
+                  <Link
+                    href={`/alllisting?category=${encodeURIComponent(
+                      category.name,
+                    )}`}
+                    className="group flex h-full min-h-[158px] flex-col items-center justify-center rounded-[22px] border border-white/80 bg-white px-3 py-5 text-center shadow-[0_2px_12px_rgba(20,32,28,0.025)] transition-all duration-300 hover:-translate-y-1 hover:border-brand-100 hover:shadow-[0_12px_30px_rgba(20,32,28,0.08)] sm:min-h-[168px] sm:rounded-[24px] sm:py-6"
+                  >
+                    {/* CATEGORY IMAGE OR ICON */}
+                    <div className="relative mb-3 h-[66px] w-[66px] shrink-0 overflow-hidden rounded-full bg-[#EEF3EF] text-brand-700 ring-1 ring-black/[0.035] transition-all duration-300 group-hover:scale-105 group-hover:ring-2 group-hover:ring-brand-200 sm:h-[72px] sm:w-[72px]">
+                      {category.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={category.image}
+                          alt={category.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center">
+                          <Icon aria-hidden="true" className="h-7 w-7" />
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-subtle">
-                    {category.examples}
-                  </p>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
+                    {/* CATEGORY NAME */}
+                    <h3 className="max-w-full text-[12px] font-extrabold leading-5 tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-brand-700 sm:text-[13px]">
+                      {category.name}
+                    </h3>
+
+                    {/* SUBTEXT */}
+                    <p className="mt-1 line-clamp-1 max-w-full px-1 text-[11px] font-medium text-muted sm:text-xs">
+                      {category.examples || "Explore listings"}
+                    </p>
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

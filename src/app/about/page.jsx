@@ -125,7 +125,7 @@ export default function AboutPage() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/menu" className="btn btn-primary h-12 px-6">
+              <Link href="/alllisting" className="btn btn-primary h-12 px-6">
                 Browse Listings
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
@@ -265,7 +265,7 @@ export default function AboutPage() {
               </ul>
 
               <Link
-                href="/menu"
+                href="/alllisting"
                 className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-brand-700 transition hover:text-brand-900"
               >
                 Browse Listings
